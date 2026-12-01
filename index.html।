@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoDraft AI</title>
+<style>
+body{background:#17191d;color:white;font-family:Arial;margin:0;padding:20px}
+h1 span{color:#568cff}
+h3{margin-top:35px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#272a30;border-radius:18px;padding:25px 8px;text-align:center;font-size:17px}
+.card div{font-size:35px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<h1>auto<span>draft</span></h1>
+<h3>AI TOOLS</h3>
+<div class="grid">
+<div class="card"><div>🎬</div>Animation Studio</div>
+<div class="card"><div>🎥</div>Cinema Studio</div>
+<div class="card"><div>💎</div>Ad Studio</div>
+<div class="card"><div>📝</div>Whiteboard AI</div>
+</div>
+<h3>MORE CREATOR TOOLS</h3>
+<div class="grid">
+<div class="card"><div>🔎</div>Video SEO Writer</div>
+<div class="card"><div>📖</div>AI Story Writer</div>
+<div class="card"><div>📊</div>AI Guru</div>
+<div class="card"><div>🎨</div>AI Image</div>
+<div class="card"><div>🎙️</div>AI Voice</div>
+<div class="card"><div>📹</div>AI Video</div>
+</div>
+</body>
+</html>
