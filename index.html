@@ -1,8 +1,9 @@
+html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101426">
   <title>AutoDraft AI Studio</title>
   <style>
@@ -10,8 +11,8 @@
       --bg: #0b1020; --panel: #151d32; --panel2: #1b2740;
       --line: #283858; --text: #f3f5ff; --muted: #aab5d0; --accent: #8b7cff;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
     header { padding: 20px 16px; text-align: center; border-bottom: 1px solid var(--line); }
     header h1 { margin: 0; font-size: 26px; }
     header h1 span { color: var(--accent); }
@@ -23,7 +24,7 @@
       border: 1px solid var(--line); background: var(--panel); border-radius: 14px;
       padding: 14px; text-align: left; color: var(--text); cursor: pointer;
     }
-    .tool:active, .tool.active { border-color: var(--accent); background: var(--panel2); }
+    .tool.active { border-color: var(--accent); background: var(--panel2); }
     .tool .emoji { font-size: 22px; display: block; margin-bottom: 6px; }
     .tool strong { display: block; font-size: 14px; }
     .tool small { color: var(--muted); font-size: 11px; display: block; margin-top: 3px; }
@@ -92,16 +93,16 @@
 
 <main>
   <section class="tools" id="toolGrid">
-    <button class="tool" id="btnStudio"><span class="emoji">🎬</span><strong>2D Animation Studio</strong><small>Characters, Poses & Timeline</small></button>
-    <button class="tool" data-tool="cinema"><span class="emoji">🎥</span><strong>Cinema Studio</strong><small>Movie scene planner</small></button>
-    <button class="tool" data-tool="ad"><span class="emoji">📢</span><strong>Ad Studio</strong><small>Product ad copy</small></button>
-    <button class="tool" data-tool="whiteboard"><span class="emoji">✏️</span><strong>Whiteboard</strong><small>Draw and sketch</small></button>
-    <button class="tool" data-tool="seo"><span class="emoji">🔍</span><strong>Video SEO Writer</strong><small>Titles and tags</small></button>
-    <button class="tool" data-tool="story"><span class="emoji">📖</span><strong>Story Writer</strong><small>Story starters</small></button>
-    <button class="tool" data-tool="guru"><span class="emoji">🎓</span><strong>AI Guru</strong><small>Learning prompts</small></button>
-    <button class="tool" data-tool="image"><span class="emoji">🖼️</span><strong>Image Prompt Maker</strong><small>Visual prompts</small></button>
-    <button class="tool" data-tool="voice"><span class="emoji">🎙️</span><strong>AI Voice Studio</strong><small>Read text aloud</small></button>
-    <button class="tool" data-tool="video"><span class="emoji">🎞️</span><strong>Video Studio</strong><small>Video script plan</small></button>
+    <button class="tool" onclick="openStudio()"><span class="emoji">🎬</span><strong>2D Animation Studio</strong><small>Characters, Poses & Timeline</small></button>
+    <button class="tool" onclick="openTool('cinema', this)"><span class="emoji">🎥</span><strong>Cinema Studio</strong><small>Movie scene planner</small></button>
+    <button class="tool" onclick="openTool('ad', this)"><span class="emoji">📢</span><strong>Ad Studio</strong><small>Product ad copy</small></button>
+    <button class="tool" onclick="openTool('whiteboard', this)"><span class="emoji">✏️</span><strong>Whiteboard</strong><small>Draw and sketch</small></button>
+    <button class="tool" onclick="openTool('seo', this)"><span class="emoji">🔍</span><strong>Video SEO Writer</strong><small>Titles and tags</small></button>
+    <button class="tool" onclick="openTool('story', this)"><span class="emoji">📖</span><strong>Story Writer</strong><small>Story starters</small></button>
+    <button class="tool" onclick="openTool('guru', this)"><span class="emoji">🎓</span><strong>AI Guru</strong><small>Learning prompts</small></button>
+    <button class="tool" onclick="openTool('image', this)"><span class="emoji">🖼️</span><strong>Image Prompt Maker</strong><small>Visual prompts</small></button>
+    <button class="tool" onclick="openTool('voice', this)"><span class="emoji">🎙️</span><strong>AI Voice Studio</strong><small>Read text aloud</small></button>
+    <button class="tool" onclick="openTool('video', this)"><span class="emoji">🎞️</span><strong>Video Studio</strong><small>Video script plan</small></button>
   </section>
 
   <section class="workspace" id="workspace">
@@ -116,11 +117,11 @@
 
 <div id="studioModal">
   <div class="st-top">
-    <button class="secondary" style="padding:5px 8px;" id="btnCloseStudio">← Back</button>
+    <button class="secondary" style="padding:5px 8px;" onclick="closeStudio()">← Back</button>
     <strong style="font-size:13px;">2D Cartoon Studio</strong>
     <div style="display:flex; gap:5px;">
-      <button class="secondary" id="recBtn" style="padding:5px 8px; border-color:#ef4444; color:#fca5a5;">⏺️ Rec</button>
-      <button class="primary" id="pngBtn" style="padding:5px 8px;">💾 PNG</button>
+      <button class="secondary" id="recBtn" style="padding:5px 8px; border-color:#ef4444; color:#fca5a5;" onclick="toggleRecord()">⏺️ Rec</button>
+      <button class="primary" style="padding:5px 8px;" onclick="downloadPNG()">💾 PNG</button>
     </div>
   </div>
   <div class="st-stage">
@@ -128,63 +129,321 @@
   </div>
   <div class="st-bar">
     <div>
-      <button class="secondary" style="padding:4px 8px;" id="resetBtn">⏮️</button>
-      <button class="secondary" style="padding:4px 8px;" id="playBtn">▶️</button>
-      <span id="timeTxt" style="font-size:12px; margin-left:6px; color:#aaa;">0.0s</span>
+      <button class="secondary" style="padding:4px 8px;" onclick="animTime=0">⏮️</button>
+      <button class="secondary" style="padding:4px 8px;" id="playBtn" onclick="togglePlay()">▶️</button>
+      <span id="timeTxt" style="font-size:12px; margin-left:6px; color:#aaa;">00:00s</span>
     </div>
     <span style="font-size:11px; color:#aaa;">Drag characters to move</span>
   </div>
   <div class="st-timeline" id="timelineBox"></div>
   <div class="st-nav">
-    <button data-tab="chars"><span>🧍</span>Character</button>
-    <button data-tab="bgs"><span>🖼️</span>Background</button>
-    <button data-tab="anims"><span>💃</span>Animations</button>
-    <button data-tab="speech"><span>💬</span>Dialogue</button>
-    <button id="clearSceneBtn"><span>🗑️</span>Clear</button>
+    <button onclick="openSub('chars')"><span>🧍</span>Character</button>
+    <button onclick="openSub('bgs')"><span>🖼️</span>Background</button>
+    <button onclick="openSub('anims')"><span>💃</span>Animations</button>
+    <button onclick="openSub('speech')"><span>💬</span>Dialogue</button>
+    <button onclick="charsInScene=[]; updateTimeline();"><span>🗑️</span>Clear</button>
   </div>
 </div>
 
-<div id="subDrawer">
+<div id="subDrawer" onclick="if(event.target===this) closeSub()">
   <div class="drawer-box" id="drawerContent"></div>
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-  const charList = [
-    { id: "dhruv", name: "Dhruv", cat: "Desi", icon: "🧍" },
-    { id: "ramu", name: "Ramu Kaka", cat: "Village", icon: "👴" },
-    { id: "bhola", name: "Bhola", cat: "Village", icon: "👦" },
-    { id: "riya", name: "Riya", cat: "Desi", icon: "👩" },
-    { id: "alex", name: "Alex", cat: "Western", icon: "🧑" },
-    { id: "ghost", name: "Bhoot", cat: "Horror", icon: "👻" }
-  ];
-  const animTypes = ["Idle", "Walk", "Sitting", "Lipsing Loop", "Angry Lipsing", "Lipsing With Hand"];
-  const bgList = [
-    { id: "chai", name: "Village Chai Ki Dukaan", sky: "#6ec6ff", ground: "#558b2f", shop: true },
-    { id: "night", name: "Night Village Road", sky: "#1a237e", ground: "#263238", shop: false },
-    { id: "park", name: "Green Park", sky: "#81d4fa", ground: "#43a047", shop: false }
-  ];
+const charList = [
+  { id: "dhruv", name: "Dhruv", cat: "Desi", icon: "🧍" },
+  { id: "ramu", name: "Ramu Kaka", cat: "Village", icon: "👴" },
+  { id: "bhola", name: "Bhola", cat: "Village", icon: "👦" },
+  { id: "riya", name: "Riya", cat: "Desi", icon: "👩" },
+  { id: "alex", name: "Alex", cat: "Western", icon: "🧑" },
+  { id: "ghost", name: "Bhoot", cat: "Horror", icon: "👻" }
+];
+const animTypes = ["Idle", "Walk", "Sitting", "Lipsing Loop", "Angry Lipsing", "Lipsing With Hand"];
+const bgList = [
+  { id: "chai", name: "Village Chai Ki Dukaan", sky: "#6ec6ff", ground: "#558b2f", shop: true },
+  { id: "night", name: "Night Village Road", sky: "#1a237e", ground: "#263238", shop: false },
+  { id: "park", name: "Green Park", sky: "#81d4fa", ground: "#43a047", shop: false }
+];
 
-  let activeBg = bgList[0];
-  let charsInScene = [
-    { uid: 1, name: "Dhruv", icon: "🧍", x: 180, y: 240, anim: "Lipsing Loop", speech: "এক কাপ চা দাও কাকা!" },
-    { uid: 2, name: "Ramu Kaka", icon: "👴", x: 420, y: 245, anim: "Sitting", speech: "" }
-  ];
-  let selUid = 1;
-  let playing = false;
-  let animTime = 0;
-  let dragItem = null;
-  let mediaRecorder = null;
-  let recordedChunks = [];
+let activeBg = bgList[0];
+let charsInScene = [
+  { uid: 1, name: "Dhruv", icon: "🧍", x: 180, y: 240, anim: "Lipsing Loop", speech: "এক কাপ চা দাও কাকা!" },
+  { uid: 2, name: "Ramu Kaka", icon: "👴", x: 420, y: 245, anim: "Sitting", speech: "" }
+];
+let selUid = 1;
+let playing = false;
+let animTime = 0;
+let dragItem = null;
+let mediaRecorder = null;
+let recordedChunks = [];
 
-  const canvas = document.getElementById("animCanvas");
-  const ctx = canvas.getContext("2d");
+const canvas = document.getElementById("animCanvas");
+const ctx = canvas.getContext("2d");
 
-  // Open & Close Studio
-  document.getElementById("btnStudio").addEventListener("click", function() {
-    document.getElementById("studioModal").classList.add("open");
-    updateTimeline();
-  });
+function openStudio() {
+  document.getElementById("studioModal").classList.add("open");
+  updateTimeline();
+}
+function closeStudio() {
+  document.getElementById("studioModal").classList.remove("open");
+  playing = false;
+  document.getElementById("playBtn").textContent = "▶️";
+}
 
-  document.getElementById("btnCloseStudio").addEventListener("click", function() {
-    document.getElementById("studioModal").classList.remove("open");
+function togglePlay() {
+playing = !playing;
+document.getElementById("playBtn").textContent = playing ? "⏸️" : "▶️";
+if (playing) {
+const speaker = charsInScene.find(c => c.speech && c.speech.trim() !== "");
+if (speaker) speakText(speaker.speech);
+} else if ('speechSynthesis' in window) {
+window.speechSynthesis.cancel();
+}
+}
+function speakText(txt) {
+if (!txt || !('speechSynthesis' in window)) return;
+window.speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(txt);
+u.lang = /[\u0980-\u09FF]/.test(txt) ? 'bn-IN' : 'en-US';
+window.speechSynthesis.speak(u);
+}
+function downloadPNG() {
+const a = document.createElement("a");
+a.download = "cartoon-scene.png";
+a.href = canvas.toDataURL();
+a.click();
+}
+function toggleRecord() {
+const btn = document.getElementById("recBtn");
+if (mediaRecorder && mediaRecorder.state === "recording") {
+mediaRecorder.stop();
+btn.textContent = "⏺️ Rec";
+btn.style.background = "";
+playing = false;
+document.getElementById("playBtn").textContent = "▶️";
+} else {
+recordedChunks = [];
+const stream = canvas.captureStream(30);
+mediaRecorder = new MediaRecorder(stream);
+mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+mediaRecorder.onstop = () => {
+const blob = new Blob(recordedChunks, { type: "video/webm" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "cartoon-video.webm";
+a.click();
+};
+mediaRecorder.start();
+btn.textContent = "⏹️ Stop";
+btn.style.background = "#991b1b";
+if (!playing) togglePlay();
+}
+}
+canvas.onpointerdown = e => {
+const r = canvas.getBoundingClientRect();
+const mx = (e.clientX - r.left) * (canvas.width / r.width);
+const my = (e.clientY - r.top) * (canvas.height / r.height);
+for (let i = charsInScene.length - 1; i >= 0; i--) {
+const c = charsInScene[i];
+if (Math.abs(mx - c.x) < 45 && Math.abs(my - c.y) < 65) {
+dragItem = c; selUid = c.uid; updateTimeline(); break;
+}
+}
+};
+canvas.onpointermove = e => {
+if (!dragItem) return;
+const r = canvas.getBoundingClientRect();
+dragItem.x = (e.clientX - r.left) * (canvas.width / r.width);
+dragItem.y = (e.clientY - r.top) * (canvas.height / r.height);
+};
+window.onpointerup = () => { dragItem = null; };
+function updateTimeline() {
+const box = document.getElementById("timelineBox");
+if (!charsInScene.length) {
+box.innerHTML = 'No characters in scene. Click Character below to add.';
+return;
+}
+box.innerHTML = charsInScene.map(c => <div class="tl-item ${c.uid === selUid ? 'selected' : ''}" onclick="selUid=${c.uid}; updateTimeline();"><span>${c.icon} <strong>${c.name}</strong> <small style="color:#aaa;">(${c.anim})</small></span><button class="secondary" style="padding:2px 6px; font-size:11px;" onclick="event.stopPropagation(); removeChar(${c.uid})">❌</button></div>).join("");
+}
+function removeChar(uid) {
+charsInScene = charsInScene.filter(c => c.uid !== uid);
+updateTimeline();
+}
+function openSub(tab) {
+const drawer = document.getElementById("subDrawer");
+const content = document.getElementById("drawerContent");
+drawer.classList.add("open");
+if (tab === 'chars') {
+content.innerHTML = <h3>Add Character</h3><div class="grid-opt"> +
+charList.map(c => <button class="opt-btn" onclick="addChar('${c.id}')">${c.icon} ${c.name} <small style="color:#aaa;">(${c.cat})</small></button>).join("") + </div>;
+} else if (tab === 'bgs') {
+content.innerHTML = <h3>Select Background</h3><div class="grid-opt"> +
+bgList.map(b => <button class="opt-btn" onclick="setBg('${b.id}')">🖼️ ${b.name}</button>).join("") + </div>;
+} else if (tab === 'anims') {
+const sel = charsInScene.find(c => c.uid === selUid);
+if (!sel) { content.innerHTML = <p>Please select or add a character first!</p>; return; }
+content.innerHTML = <h3>Animation for ${sel.name}</h3><div class="grid-opt"> +
+animTypes.map(a => <button class="opt-btn" onclick="setAnim('${a}')">💃 ${a}</button>).join("") + </div>;
+} else if (tab === 'speech') {
+const sel = charsInScene.find(c => c.uid === selUid);
+if (!sel) { content.innerHTML = <p>Please select or add a character first!</p>; return; }
+content.innerHTML = <h3>Dialogue for ${sel.name}</h3><input id="speechInput" type="text" value="${sel.speech || ''}" placeholder="এখানে ডায়ালগ লিখুন (যেমন: এক কাপ চা দাও)..."><div class="actions"><button class="primary" onclick="saveSpeech()">💬 Save & Speak</button><button class="secondary" onclick="clearSpeech()">🗑️ Clear Text</button></div>;
+}
+}
+function closeSub() { document.getElementById("subDrawer").classList.remove("open"); }
+function addChar(id) {
+const base = charList.find(c => c.id === id);
+const uid = Date.now();
+charsInScene.push({ uid, name: base.name, icon: base.icon, x: 320, y: 240, anim: "Idle", speech: "" });
+selUid = uid;
+updateTimeline();
+closeSub();
+}
+function setBg(id) {
+activeBg = bgList.find(b => b.id === id);
+closeSub();
+}
+function setAnim(anim) {
+const sel = charsInScene.find(c => c.uid === selUid);
+if (sel) sel.anim = anim;
+updateTimeline();
+closeSub();
+}
+function saveSpeech() {
+const sel = charsInScene.find(c => c.uid === selUid);
+const txt = document.getElementById("speechInput").value.trim();
+if (sel) {
+sel.speech = txt;
+sel.anim = txt ? "Lipsing Loop" : "Idle";
+updateTimeline();
+speakText(txt);
+}
+closeSub();
+}
+function clearSpeech() {
+const sel = charsInScene.find(c => c.uid === selUid);
+if (sel) { sel.speech = ""; sel.anim = "Idle"; updateTimeline(); }
+closeSub();
+}
+function openTool(type, btn) {
+document.querySelectorAll('.tool').forEach(t => t.classList.remove('active'));
+btn.classList.add('active');
+const ws = document.getElementById('workspace');
+ws.classList.add('show');
+document.getElementById('toolTitle').textContent = btn.querySelector('strong').textContent;
+document.getElementById('fields').innerHTML = <textarea id="toolInput" rows="3" placeholder="এখানে আপনার আইডিয়া লিখুন..."></textarea>;
+document.getElementById('actions').innerHTML = <button class="primary" onclick="generateDemo('${type}')">✨ Generate</button>;
+document.getElementById('output').textContent = "Ready...";
+}
+function generateDemo(type) {
+const val = document.getElementById('toolInput').value || "Sample Topic";
+document.getElementById('output').textContent = [${type.toUpperCase()} RESULT]\n\n"${val}"-এর জন্য কনটেন্ট তৈরি হয়েছে!;
+}
+function renderLoop() {
+if (playing) {
+animTime += 0.03;
+document.getElementById("timeTxt").textContent = animTime.toFixed(1) + "s";
+}
+ctx.fillStyle = activeBg.sky;
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = activeBg.ground;
+ctx.fillRect(0, 260, canvas.width, 100);
+if (activeBg.shop) {
+ctx.fillStyle = "#8d6e63";
+ctx.fillRect(40, 150, 140, 110);
+ctx.fillStyle = "#ffb300";
+ctx.fillRect(35, 140, 150, 20);
+ctx.fillStyle = "#000";
+ctx.font = "bold 12px sans-serif";
+ctx.textAlign = "left";
+ctx.fillText("CHAI DUKAAN", 65, 154);
+}
+charsInScene.forEach(c => {
+let ox = 0, oy = 0, legSwing = 0, mouthOpen = 2;
+if (playing) {
+if (c.anim === "Walk") {
+ox = Math.sin(animTime * 2) * 30;
+oy = Math.abs(Math.sin(animTime * 8)) * -6;
+legSwing = Math.sin(animTime * 8) * 12;
+} else if (c.anim.includes("Lipsing")) {
+mouthOpen = 3 + Math.abs(Math.sin(animTime * 16)) * 6;
+}
+}
+const x = c.x + ox, y = c.y + oy;
+if (c.name === "Bhoot") {
+ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+ctx.beginPath();
+ctx.arc(x, y - 35, 22, Math.PI, 0);
+ctx.lineTo(x + 22, y + 15);
+ctx.lineTo(x + 11, y + 5);
+ctx.lineTo(x, y + 15);
+ctx.lineTo(x - 11, y + 5);
+ctx.lineTo(x - 22, y + 15);
+ctx.closePath();
+ctx.fill();
+} else {
+const isSit = c.anim === "Sitting";
+const shirtColor = c.name === "Dhruv" ? "#3b82f6" : c.name === "Riya" ? "#ec4899" : c.name === "Ramu Kaka" ? "#f59e0b" : "#10b981";
+ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 6; ctx.lineCap = "round";
+ctx.beginPath();
+if (isSit) {
+ctx.moveTo(x - 8, y + 10); ctx.lineTo(x - 8, y + 25); ctx.lineTo(x - 22, y + 25);
+ctx.moveTo(x + 8, y + 10); ctx.lineTo(x + 8, y + 25); ctx.lineTo(x + 22, y + 25);
+} else {
+ctx.moveTo(x - 8, y + 10); ctx.lineTo(x - 8 - legSwing, y + 40);
+ctx.moveTo(x + 8, y + 10); ctx.lineTo(x + 8 + legSwing, y + 40);
+}
+ctx.stroke();
+ctx.fillStyle = shirtColor;
+ctx.beginPath();
+ctx.roundRect(x - 16, y - 22, 32, 34, 8);
+ctx.fill();
+ctx.strokeStyle = "#ffcc99"; ctx.lineWidth = 5;
+ctx.beginPath();
+ctx.moveTo(x - 16, y - 16); ctx.lineTo(x - 24, y + 6 - legSwing * 0.5);
+ctx.moveTo(x + 16, y - 16); ctx.lineTo(x + 24, y + 6 + legSwing * 0.5);
+ctx.stroke();
+ctx.fillStyle = "#ffcc99";
+ctx.beginPath();
+ctx.arc(x, y - 40, 18, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = c.name === "Ramu Kaka" ? "#e2e8f0" : "#1e1b18";
+ctx.beginPath();
+ctx.arc(x, y - 44, 18, Math.PI, 0);
+ctx.fill();
+}
+ctx.fillStyle = "#000";
+ctx.beginPath();
+ctx.arc(x - 6, y - 41, 2.5, 0, Math.PI * 2);
+ctx.arc(x + 6, y - 41, 2.5, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = "#b91c1c";
+ctx.beginPath();
+ctx.ellipse(x, y - 31, 5, mouthOpen, 0, 0, Math.PI * 2);
+ctx.fill();
+if (c.speech) {
+ctx.font = "bold 12px sans-serif";
+const w = Math.max(60, ctx.measureText(c.speech).width + 18);
+ctx.fillStyle = "#ffffff";
+ctx.beginPath();
+ctx.roundRect(x - w / 2, y - 92, w, 24, 10);
+ctx.fill();
+ctx.fillStyle = "#000000";
+ctx.textAlign = "center";
+ctx.fillText(c.speech, x, y - 76);
+}
+if (c.uid === selUid) {
+ctx.strokeStyle = "#8b7cff"; ctx.lineWidth = 2;
+ctx.strokeRect(x - 32, y - 64, 64, 110);
+}
+});
+requestAnimationFrame(renderLoop);
+}
+renderLoop();
+
+
+
+</script>
+</body>
+</html>
