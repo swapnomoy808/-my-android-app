@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#101426">
   <title>AutoDraft AI Studio</title>
   <style>
@@ -10,8 +10,8 @@
       --bg: #0b1020; --panel: #151d32; --panel2: #1b2740;
       --line: #283858; --text: #f3f5ff; --muted: #aab5d0; --accent: #8b7cff;
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     header { padding: 20px 16px; text-align: center; border-bottom: 1px solid var(--line); }
     header h1 { margin: 0; font-size: 26px; }
     header h1 span { color: var(--accent); }
@@ -23,7 +23,7 @@
       border: 1px solid var(--line); background: var(--panel); border-radius: 14px;
       padding: 14px; text-align: left; color: var(--text); cursor: pointer;
     }
-    .tool.active { border-color: var(--accent); background: var(--panel2); }
+    .tool:active, .tool.active { border-color: var(--accent); background: var(--panel2); }
     .tool .emoji { font-size: 22px; display: block; margin-bottom: 6px; }
     .tool strong { display: block; font-size: 14px; }
     .tool small { color: var(--muted); font-size: 11px; display: block; margin-top: 3px; }
@@ -92,16 +92,16 @@
 
 <main>
   <section class="tools" id="toolGrid">
-    <button class="tool" onclick="openStudio()"><span class="emoji">🎬</span><strong>2D Animation Studio</strong><small>Characters, Poses & Timeline</small></button>
-    <button class="tool" onclick="openTool('cinema', this)"><span class="emoji">🎥</span><strong>Cinema Studio</strong><small>Movie scene planner</small></button>
-    <button class="tool" onclick="openTool('ad', this)"><span class="emoji">📢</span><strong>Ad Studio</strong><small>Product ad copy</small></button>
-    <button class="tool" onclick="openTool('whiteboard', this)"><span class="emoji">✏️</span><strong>Whiteboard</strong><small>Draw and sketch</small></button>
-    <button class="tool" onclick="openTool('seo', this)"><span class="emoji">🔍</span><strong>Video SEO Writer</strong><small>Titles and tags</small></button>
-    <button class="tool" onclick="openTool('story', this)"><span class="emoji">📖</span><strong>Story Writer</strong><small>Story starters</small></button>
-    <button class="tool" onclick="openTool('guru', this)"><span class="emoji">🎓</span><strong>AI Guru</strong><small>Learning prompts</small></button>
-    <button class="tool" onclick="openTool('image', this)"><span class="emoji">🖼️</span><strong>Image Prompt Maker</strong><small>Visual prompts</small></button>
-    <button class="tool" onclick="openTool('voice', this)"><span class="emoji">🎙️</span><strong>AI Voice Studio</strong><small>Read text aloud</small></button>
-    <button class="tool" onclick="openTool('video', this)"><span class="emoji">🎞️</span><strong>Video Studio</strong><small>Video script plan</small></button>
+    <button class="tool" id="btnStudio"><span class="emoji">🎬</span><strong>2D Animation Studio</strong><small>Characters, Poses & Timeline</small></button>
+    <button class="tool" data-tool="cinema"><span class="emoji">🎥</span><strong>Cinema Studio</strong><small>Movie scene planner</small></button>
+    <button class="tool" data-tool="ad"><span class="emoji">📢</span><strong>Ad Studio</strong><small>Product ad copy</small></button>
+    <button class="tool" data-tool="whiteboard"><span class="emoji">✏️</span><strong>Whiteboard</strong><small>Draw and sketch</small></button>
+    <button class="tool" data-tool="seo"><span class="emoji">🔍</span><strong>Video SEO Writer</strong><small>Titles and tags</small></button>
+    <button class="tool" data-tool="story"><span class="emoji">📖</span><strong>Story Writer</strong><small>Story starters</small></button>
+    <button class="tool" data-tool="guru"><span class="emoji">🎓</span><strong>AI Guru</strong><small>Learning prompts</small></button>
+    <button class="tool" data-tool="image"><span class="emoji">🖼️</span><strong>Image Prompt Maker</strong><small>Visual prompts</small></button>
+    <button class="tool" data-tool="voice"><span class="emoji">🎙️</span><strong>AI Voice Studio</strong><small>Read text aloud</small></button>
+    <button class="tool" data-tool="video"><span class="emoji">🎞️</span><strong>Video Studio</strong><small>Video script plan</small></button>
   </section>
 
   <section class="workspace" id="workspace">
@@ -116,11 +116,11 @@
 
 <div id="studioModal">
   <div class="st-top">
-    <button class="secondary" style="padding:5px 8px;" onclick="closeStudio()">← Back</button>
+    <button class="secondary" style="padding:5px 8px;" id="btnCloseStudio">← Back</button>
     <strong style="font-size:13px;">2D Cartoon Studio</strong>
     <div style="display:flex; gap:5px;">
-      <button class="secondary" id="recBtn" style="padding:5px 8px; border-color:#ef4444; color:#fca5a5;" onclick="toggleRecord()">⏺️ Rec</button>
-      <button class="primary" style="padding:5px 8px;" onclick="downloadPNG()">💾 PNG</button>
+      <button class="secondary" id="recBtn" style="padding:5px 8px; border-color:#ef4444; color:#fca5a5;">⏺️ Rec</button>
+      <button class="primary" id="pngBtn" style="padding:5px 8px;">💾 PNG</button>
     </div>
   </div>
   <div class="st-stage">
@@ -128,64 +128,63 @@
   </div>
   <div class="st-bar">
     <div>
-      <button class="secondary" style="padding:4px 8px;" onclick="animTime=0">⏮️</button>
-      <button class="secondary" style="padding:4px 8px;" id="playBtn" onclick="togglePlay()">▶️</button>
-      <span id="timeTxt" style="font-size:12px; margin-left:6px; color:#aaa;">00:00s</span>
+      <button class="secondary" style="padding:4px 8px;" id="resetBtn">⏮️</button>
+      <button class="secondary" style="padding:4px 8px;" id="playBtn">▶️</button>
+      <span id="timeTxt" style="font-size:12px; margin-left:6px; color:#aaa;">0.0s</span>
     </div>
     <span style="font-size:11px; color:#aaa;">Drag characters to move</span>
   </div>
   <div class="st-timeline" id="timelineBox"></div>
   <div class="st-nav">
-    <button onclick="openSub('chars')"><span>🧍</span>Character</button>
-    <button onclick="openSub('bgs')"><span>🖼️</span>Background</button>
-    <button onclick="openSub('anims')"><span>💃</span>Animations</button>
-    <button onclick="openSub('speech')"><span>💬</span>Dialogue</button>
-    <button onclick="charsInScene=[]; updateTimeline();"><span>🗑️</span>Clear</button>
+    <button data-tab="chars"><span>🧍</span>Character</button>
+    <button data-tab="bgs"><span>🖼️</span>Background</button>
+    <button data-tab="anims"><span>💃</span>Animations</button>
+    <button data-tab="speech"><span>💬</span>Dialogue</button>
+    <button id="clearSceneBtn"><span>🗑️</span>Clear</button>
   </div>
 </div>
 
-<div id="subDrawer" onclick="if(event.target===this) closeSub()">
+<div id="subDrawer">
   <div class="drawer-box" id="drawerContent"></div>
 </div>
 
 <script>
-const charList = [
-  { id: "dhruv", name: "Dhruv", cat: "Desi", icon: "🧍" },
-  { id: "ramu", name: "Ramu Kaka", cat: "Village", icon: "👴" },
-  { id: "bhola", name: "Bhola", cat: "Village", icon: "👦" },
-  { id: "riya", name: "Riya", cat: "Desi", icon: "👩" },
-  { id: "alex", name: "Alex", cat: "Western", icon: "🧑" },
-  { id: "ghost", name: "Bhoot", cat: "Horror", icon: "👻" }
-];
-const animTypes = ["Idle", "Walk", "Sitting", "Lipsing Loop", "Angry Lipsing", "Lipsing With Hand"];
-const bgList = [
-  { id: "chai", name: "Village Chai Ki Dukaan", sky: "#6ec6ff", ground: "#558b2f", shop: true },
-  { id: "night", name: "Night Village Road", sky: "#1a237e", ground: "#263238", shop: false },
-  { id: "park", name: "Green Park", sky: "#81d4fa", ground: "#43a047", shop: false }
-];
+document.addEventListener("DOMContentLoaded", function() {
+  const charList = [
+    { id: "dhruv", name: "Dhruv", cat: "Desi", icon: "🧍" },
+    { id: "ramu", name: "Ramu Kaka", cat: "Village", icon: "👴" },
+    { id: "bhola", name: "Bhola", cat: "Village", icon: "👦" },
+    { id: "riya", name: "Riya", cat: "Desi", icon: "👩" },
+    { id: "alex", name: "Alex", cat: "Western", icon: "🧑" },
+    { id: "ghost", name: "Bhoot", cat: "Horror", icon: "👻" }
+  ];
+  const animTypes = ["Idle", "Walk", "Sitting", "Lipsing Loop", "Angry Lipsing", "Lipsing With Hand"];
+  const bgList = [
+    { id: "chai", name: "Village Chai Ki Dukaan", sky: "#6ec6ff", ground: "#558b2f", shop: true },
+    { id: "night", name: "Night Village Road", sky: "#1a237e", ground: "#263238", shop: false },
+    { id: "park", name: "Green Park", sky: "#81d4fa", ground: "#43a047", shop: false }
+  ];
 
-let activeBg = bgList[0];
-let charsInScene = [
-  { uid: 1, name: "Dhruv", icon: "🧍", x: 180, y: 240, anim: "Lipsing Loop", speech: "এক কাপ চা দাও কাকা!" },
-  { uid: 2, name: "Ramu Kaka", icon: "👴", x: 420, y: 245, anim: "Sitting", speech: "" }
-];
-let selUid = 1;
-let playing = false;
-let animTime = 0;
-let dragItem = null;
-let mediaRecorder = null;
-let recordedChunks = [];
+  let activeBg = bgList[0];
+  let charsInScene = [
+    { uid: 1, name: "Dhruv", icon: "🧍", x: 180, y: 240, anim: "Lipsing Loop", speech: "এক কাপ চা দাও কাকা!" },
+    { uid: 2, name: "Ramu Kaka", icon: "👴", x: 420, y: 245, anim: "Sitting", speech: "" }
+  ];
+  let selUid = 1;
+  let playing = false;
+  let animTime = 0;
+  let dragItem = null;
+  let mediaRecorder = null;
+  let recordedChunks = [];
 
-const canvas = document.getElementById("animCanvas");
-const ctx = canvas.getContext("2d");
+  const canvas = document.getElementById("animCanvas");
+  const ctx = canvas.getContext("2d");
 
-function openStudio() {
-  document.getElementById("studioModal").classList.add("open");
-  updateTimeline();
-}
-function closeStudio() {
-  document.getElementById("studioModal").classList.remove("open");
-  playing = false;
-  document.getElementById("playBtn").textContent = "▶️";
-}
+  // Open & Close Studio
+  document.getElementById("btnStudio").addEventListener("click", function() {
+    document.getElementById("studioModal").classList.add("open");
+    updateTimeline();
+  });
 
+  document.getElementById("btnCloseStudio").addEventListener("click", function() {
+    document.getElementById("studioModal").classList.remove("open");
