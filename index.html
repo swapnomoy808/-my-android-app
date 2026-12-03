@@ -76,7 +76,10 @@
     .drawer-box {
       background: #1b1d24; width: 100%; max-width: 550px; height: 70vh; overflow-y: auto;
       border-radius: 16px 16px 0 0; padding: 14px; color: #fff;
-    }
+    }    .tl-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #222530; border-radius: 8px; margin-bottom: 6px; font-size: 13px; cursor: pointer; }
+    .tl-item.selected { border: 1px solid var(--accent); background: #2a2e3d; }
+    .grid-opt { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .opt-btn { background: #252936; border: 1px solid #383c4f; color: #fff; padding: 10px; border-radius: 8px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -203,4 +206,126 @@ canvas.onpointerdown = e => {
 canvas.onpointermove = e => {
   if (!dragItem) return;
   const r = canvas.getBoundingClientRect();
-l
+  dragItem.x = (e.clientX - r.left) * (canvas.width / r.width);
+  dragItem.y = (e.clientY - r.top) * (canvas.height / r.height);
+};
+window.onpointerup = () => { dragItem = null; };
+
+function updateTimeline() {
+  const box = document.getElementById("timelineBox");
+  if (!charsInScene.length) {
+    box.innerHTML = '<p style="color:#777; text-align:center; font-size:12px;">No characters in scene. Click Character below to add.</p>';
+    return;
+  }
+  box.innerHTML = charsInScene.map(c => `
+    <div class="tl-item ${c.uid === selUid ? 'selected' : ''}" onclick="selUid=${c.uid}; updateTimeline();">
+      <span>${c.icon} <strong>${c.name}</strong> <small style="color:#aaa;">(${c.anim})</small></span>
+      <button class="secondary" style="padding:2px 6px; font-size:11px;" onclick="event.stopPropagation(); removeChar(${c.uid})">❌</button>
+    </div>
+  `).join("");
+}
+
+function removeChar(uid) {
+  charsInScene = charsInScene.filter(c => c.uid !== uid);
+  updateTimeline();
+}
+
+function openSub(tab) {
+  const drawer = document.getElementById("subDrawer");
+  const content = document.getElementById("drawerContent");
+  drawer.classList.add("open");
+  if (tab === 'chars') {
+    content.innerHTML = `<h3>Add Character</h3><div class="grid-opt">` +
+      charList.map(c => `<button class="opt-btn" onclick="addChar('${c.id}')">${c.icon} ${c.name} <small style="color:#aaa;">(${c.cat})</small></button>`).join("") + `</div>`;
+  } else if (tab === 'bgs') {
+    content.innerHTML = `<h3>Select Background</h3><div class="grid-opt">` +
+      bgList.map(b => `<button class="opt-btn" onclick="setBg('${b.id}')">🖼️ ${b.name}</button>`).join("") + `</div>`;
+  } else if (tab === 'anims') {
+    const sel = charsInScene.find(c => c.uid === selUid);
+    if (!sel) { content.innerHTML = `<p>Please select or add a character first!</p>`; return; }
+    content.innerHTML = `<h3>Animation for ${sel.name}</h3><div class="grid-opt">` +
+      animTypes.map(a => `<button class="opt-btn" onclick="setAnim('${a}')">💃 ${a}</button>`).join("") + `</div>`;
+  }
+}
+
+function closeSub() { document.getElementById("subDrawer").classList.remove("open"); }
+
+function addChar(id) {
+  const base = charList.find(c => c.id === id);
+  const uid = Date.now();
+  charsInScene.push({ uid, name: base.name, icon: base.icon, x: 320, y: 240, anim: "Idle" });
+  selUid = uid;
+  updateTimeline();
+  closeSub();
+}
+
+function setBg(id) {
+  activeBg = bgList.find(b => b.id === id);
+  closeSub();
+}
+
+function setAnim(anim) {
+  const sel = charsInScene.find(c => c.uid === selUid);
+  if (sel) sel.anim = anim;
+  updateTimeline();
+  closeSub();
+}
+
+function openTool(type, btn) {
+  document.querySelectorAll('.tool').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const ws = document.getElementById('workspace');
+  ws.classList.add('show');
+  document.getElementById('toolTitle').textContent = btn.querySelector('strong').textContent;
+  document.getElementById('fields').innerHTML = `<textarea id="toolInput" rows="3" placeholder="এখানে আপনার আইডিয়া লিখুন..."></textarea>`;
+  document.getElementById('actions').innerHTML = `<button class="primary" onclick="generateDemo('${type}')">✨ Generate</button>`;
+  document.getElementById('output').textContent = "Ready...";
+}
+
+function generateDemo(type) {
+  const val = document.getElementById('toolInput').value || "Sample Topic";
+  document.getElementById('output').textContent = `[${type.toUpperCase()} RESULT]\n\n"${val}"-এর জন্য কনটেন্ট তৈরি হয়েছে!`;
+}
+
+function renderLoop() {
+  if (playing) {
+    animTime += 0.03;
+    document.getElementById("timeTxt").textContent = animTime.toFixed(1) + "s";
+  }
+  ctx.fillStyle = activeBg.sky;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = activeBg.ground;
+  ctx.fillRect(0, 260, canvas.width, 100);
+  
+  if (activeBg.shop) {
+    ctx.fillStyle = "#8d6e63";
+    ctx.fillRect(40, 150, 140, 110);
+    ctx.fillStyle = "#ffb300";
+    ctx.fillRect(35, 140, 150, 20);
+    ctx.fillStyle = "#000";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText("CHAI DUKAAN", 65, 154);
+  }
+  
+  ctx.font = "64px sans-serif";
+  ctx.textAlign = "center";
+  charsInScene.forEach(c => {
+    let offsetX = 0, offsetY = 0;
+    if (playing) {
+      if (c.anim === "Walk") { offsetX = Math.sin(animTime * 2) * 30; offsetY = Math.abs(Math.sin(animTime * 8)) * -8; }
+      else if (c.anim.includes("Lipsing")) { offsetY = Math.sin(animTime * 15) * 3; }
+    }
+    ctx.fillText(c.icon, c.x + offsetX, c.y + offsetY);
+    if (c.uid === selUid) {
+      ctx.strokeStyle = "#8b7cff";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(c.x + offsetX - 35, c.y + offsetY - 55, 70, 70);
+    }
+  });
+  requestAnimationFrame(renderLoop);
+}
+renderLoop();
+</script>
+</body>
+</html>
+
