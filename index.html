@@ -135,6 +135,7 @@
     <button onclick="openSub('chars')"><span>🧍</span>Character</button>
     <button onclick="openSub('bgs')"><span>🖼️</span>Background</button>
     <button onclick="openSub('anims')"><span>💃</span>Animations</button>
+        <button onclick="openSub('speech')"><span>💬</span>Dialogue</button
     <button onclick="charsInScene=[]; updateTimeline();"><span>🗑️</span>Clear</button>
   </div>
 </div>
@@ -245,7 +246,15 @@ function openSub(tab) {
     if (!sel) { content.innerHTML = `<p>Please select or add a character first!</p>`; return; }
     content.innerHTML = `<h3>Animation for ${sel.name}</h3><div class="grid-opt">` +
       animTypes.map(a => `<button class="opt-btn" onclick="setAnim('${a}')">💃 ${a}</button>`).join("") + `</div>`;
-  }
+  }  } else if (tab === 'speech') {
+    const sel = charsInScene.find(c => c.uid === selUid);
+    if (!sel) { content.innerHTML = `<p>Please select or add a character first!</p>`; return; }
+    content.innerHTML = `<h3>Dialogue for ${sel.name}</h3>
+      <input id="speechInput" type="text" value="${sel.speech || ''}" placeholder="এখানে ডায়ালগ লিখুন (যেমন: এক কাপ চা দাও)...">
+      <div class="actions">
+        <button class="primary" onclick="saveSpeech()">💬 Save & Speak</button>
+        <button class="secondary" onclick="clearSpeech()">🗑️ Clear Text</button>
+      </div>`;
 }
 
 function closeSub() { document.getElementById("subDrawer").classList.remove("open"); }
@@ -269,7 +278,28 @@ function setAnim(anim) {
   if (sel) sel.anim = anim;
   updateTimeline();
   closeSub();
+function saveSpeech() {
+  const sel = charsInScene.find(c => c.uid === selUid);
+  const txt = document.getElementById("speechInput").value.trim();
+  if (sel) {
+    sel.speech = txt;
+    sel.anim = "Lipsing Loop";
+    updateTimeline();
+    if (txt && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = /[\u0980-\u09FF]/.test(txt) ? 'bn-IN' : 'en-US';
+      window.speechSynthesis.speak(u);
+    }
+  }
+  closeSub();
 }
+function clearSpeech() {
+  const sel = charsInScene.find(c => c.uid === selUid);
+  if (sel) { sel.speech = ""; sel.anim = "Idle"; updateTimeline(); }
+  closeSub();
+}
+
 
 function openTool(type, btn) {
   document.querySelectorAll('.tool').forEach(t => t.classList.remove('active'));
@@ -386,6 +416,18 @@ function renderLoop() {
     ctx.beginPath();
     ctx.ellipse(x, y - 31, 5, mouthOpen, 0, 0, Math.PI * 2);
     ctx.fill();
+    // স্পিচ বাবল (Speech Bubble)
+    if (c.speech) {
+      ctx.font = "bold 12px sans-serif";
+      const w = Math.max(60, ctx.measureText(c.speech).width + 18);
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - 92, w, 24, 10);
+      ctx.fill();
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "center";
+      ctx.fillText(c.speech, x, y - 76);
+    }
 
     // সিলেকশন বক্স
     if (c.uid === selUid) {
