@@ -307,24 +307,96 @@ function renderLoop() {
     ctx.fillText("CHAI DUKAAN", 65, 154);
   }
   
-  ctx.font = "64px sans-serif";
-  ctx.textAlign = "center";
-  charsInScene.forEach(c => {
-    let offsetX = 0, offsetY = 0;
+    charsInScene.forEach(c => {
+    let ox = 0, oy = 0, legSwing = 0, mouthOpen = 2;
     if (playing) {
-      if (c.anim === "Walk") { offsetX = Math.sin(animTime * 2) * 30; offsetY = Math.abs(Math.sin(animTime * 8)) * -8; }
-      else if (c.anim.includes("Lipsing")) { offsetY = Math.sin(animTime * 15) * 3; }
+      if (c.anim === "Walk") {
+        ox = Math.sin(animTime * 2) * 30;
+        oy = Math.abs(Math.sin(animTime * 8)) * -6;
+        legSwing = Math.sin(animTime * 8) * 12;
+      } else if (c.anim.includes("Lipsing")) {
+        mouthOpen = 3 + Math.abs(Math.sin(animTime * 16)) * 6;
+      }
     }
-    ctx.fillText(c.icon, c.x + offsetX, c.y + offsetY);
+    const x = c.x + ox, y = c.y + oy;
+
+    if (c.name === "Bhoot") {
+      // ভূত কার্টুন বডি
+      ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.beginPath();
+      ctx.arc(x, y - 35, 22, Math.PI, 0);
+      ctx.lineTo(x + 22, y + 15);
+      ctx.lineTo(x + 11, y + 5);
+      ctx.lineTo(x, y + 15);
+      ctx.lineTo(x - 11, y + 5);
+      ctx.lineTo(x - 22, y + 15);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      const isSit = c.anim === "Sitting";
+      const shirtColor = c.name === "Dhruv" ? "#3b82f6" : c.name === "Riya" ? "#ec4899" : c.name === "Ramu Kaka" ? "#f59e0b" : "#10b981";
+
+      // পা (Legs)
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath();
+      if (isSit) {
+        ctx.moveTo(x - 8, y + 10); ctx.lineTo(x - 8, y + 25); ctx.lineTo(x - 22, y + 25);
+        ctx.moveTo(x + 8, y + 10); ctx.lineTo(x + 8, y + 25); ctx.lineTo(x + 22, y + 25);
+      } else {
+        ctx.moveTo(x - 8, y + 10); ctx.lineTo(x - 8 - legSwing, y + 40);
+        ctx.moveTo(x + 8, y + 10); ctx.lineTo(x + 8 + legSwing, y + 40);
+      }
+      ctx.stroke();
+
+      // শরীর / জামা (Body)
+      ctx.fillStyle = shirtColor;
+      ctx.beginPath();
+      ctx.roundRect(x - 16, y - 22, 32, 34, 8);
+      ctx.fill();
+
+      // হাত (Arms)
+      ctx.strokeStyle = "#ffcc99"; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x - 16, y - 16); ctx.lineTo(x - 24, y + 6 - legSwing * 0.5);
+      ctx.moveTo(x + 16, y - 16); ctx.lineTo(x + 24, y + 6 + legSwing * 0.5);
+      ctx.stroke();
+
+      // মাথা (Head)
+      ctx.fillStyle = "#ffcc99";
+      ctx.beginPath();
+      ctx.arc(x, y - 40, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // চুল (Hair)
+      ctx.fillStyle = c.name === "Ramu Kaka" ? "#e2e8f0" : "#1e1b18";
+      ctx.beginPath();
+      ctx.arc(x, y - 44, 18, Math.PI, 0);
+      ctx.fill();
+    }
+
+    // চোখ (Eyes)
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    ctx.arc(x - 6, y - 41, 2.5, 0, Math.PI * 2);
+    ctx.arc(x + 6, y - 41, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // মুখ / ঠোঁট (Mouth - কথা বলার সময় নড়বে)
+    ctx.fillStyle = "#b91c1c";
+    ctx.beginPath();
+    ctx.ellipse(x, y - 31, 5, mouthOpen, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // সিলেকশন বক্স
     if (c.uid === selUid) {
-      ctx.strokeStyle = "#8b7cff";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(c.x + offsetX - 35, c.y + offsetY - 55, 70, 70);
+      ctx.strokeStyle = "#8b7cff"; ctx.lineWidth = 2;
+      ctx.strokeRect(x - 32, y - 64, 64, 110);
     }
   });
   requestAnimationFrame(renderLoop);
 }
 renderLoop();
+
 </script>
 </body>
 </html>
