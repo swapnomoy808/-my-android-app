@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,7 +52,7 @@
     #studioModal.open { display: flex; }
     .st-top {
       height: 48px; background: #1b1d24; border-bottom: 1px solid #323644;
-      display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 6px;
     }
     .st-stage { flex: 1; display: flex; align-items: center; justify-content: center; background: #090a0d; padding: 8px; overflow: hidden; }
     canvas#animCanvas { background: #6ec6ff; border-radius: 8px; max-width: 100%; max-height: 100%; touch-action: none; }
@@ -76,7 +77,8 @@
     .drawer-box {
       background: #1b1d24; width: 100%; max-width: 550px; height: 70vh; overflow-y: auto;
       border-radius: 16px 16px 0 0; padding: 14px; color: #fff;
-    }    .tl-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #222530; border-radius: 8px; margin-bottom: 6px; font-size: 13px; cursor: pointer; }
+    }
+    .tl-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #222530; border-radius: 8px; margin-bottom: 6px; font-size: 13px; cursor: pointer; }
     .tl-item.selected { border: 1px solid var(--accent); background: #2a2e3d; }
     .grid-opt { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
     .opt-btn { background: #252936; border: 1px solid #383c4f; color: #fff; padding: 10px; border-radius: 8px; cursor: pointer; }
@@ -115,9 +117,12 @@
 
 <div id="studioModal">
   <div class="st-top">
-    <button class="secondary" style="padding:5px 10px;" onclick="closeStudio()">← Back</button>
-    <strong style="font-size:14px;">2D Studio - Scene 1</strong>
-    <button class="primary" style="padding:5px 10px;" onclick="downloadPNG()">💾 PNG</button>
+    <button class="secondary" style="padding:5px 8px;" onclick="closeStudio()">← Back</button>
+    <strong style="font-size:13px;">2D Cartoon Studio</strong>
+    <div style="display:flex; gap:5px;">
+      <button class="secondary" id="recBtn" style="padding:5px 8px; border-color:#ef4444; color:#fca5a5;" onclick="toggleRecord()">⏺️ Rec</button>
+      <button class="primary" style="padding:5px 8px;" onclick="downloadPNG()">💾 PNG</button>
+    </div>
   </div>
   <div class="st-stage">
     <canvas id="animCanvas" width="640" height="360"></canvas>
@@ -135,7 +140,7 @@
     <button onclick="openSub('chars')"><span>🧍</span>Character</button>
     <button onclick="openSub('bgs')"><span>🖼️</span>Background</button>
     <button onclick="openSub('anims')"><span>💃</span>Animations</button>
-        <button onclick="openSub('speech')"><span>💬</span>Dialogue</button
+    <button onclick="openSub('speech')"><span>💬</span>Dialogue</button>
     <button onclick="charsInScene=[]; updateTimeline();"><span>🗑️</span>Clear</button>
   </div>
 </div>
@@ -154,7 +159,6 @@ const charList = [
   { id: "ghost", name: "Bhoot", cat: "Horror", icon: "👻" }
 ];
 const animTypes = ["Idle", "Walk", "Sitting", "Lipsing Loop", "Angry Lipsing", "Lipsing With Hand"];
-const angleTypes = ["FRONT", "3/4 FRONT", "3/4 BACK", "BACK", "SIDE"];
 const bgList = [
   { id: "chai", name: "Village Chai Ki Dukaan", sky: "#6ec6ff", ground: "#558b2f", shop: true },
   { id: "night", name: "Night Village Road", sky: "#1a237e", ground: "#263238", shop: false },
@@ -163,16 +167,18 @@ const bgList = [
 
 let activeBg = bgList[0];
 let charsInScene = [
-  { uid: 1, name: "Dhruv", icon: "🧍", x: 180, y: 240, anim: "Lipsing Loop", angle: "3/4 FRONT" },
-  { uid: 2, name: "Ramu Kaka", icon: "👴", x: 420, y: 245, anim: "Sitting", angle: "FRONT" }
+  { uid: 1, name: "Dhruv", icon: "🧍", x: 180, y: 240, anim: "Lipsing Loop", speech: "এক কাপ চা দাও কাকা!" },
+  { uid: 2, name: "Ramu Kaka", icon: "👴", x: 420, y: 245, anim: "Sitting", speech: "" }
 ];
 let selUid = 1;
 let playing = false;
 let animTime = 0;
 let dragItem = null;
+let mediaRecorder = null;
+let recordedChunks = [];
 
 const canvas = document.getElementById("animCanvas");
-const ctx = canvas ? canvas.getContext("2d") : null;
+const ctx = canvas.getContext("2d");
 
 function openStudio() {
   document.getElementById("studioModal").classList.add("open");
@@ -181,265 +187,259 @@ function openStudio() {
 function closeStudio() {
   document.getElementById("studioModal").classList.remove("open");
   playing = false;
+  document.getElementById("playBtn").textContent = "▶️";
 }
+
 function togglePlay() {
-  playing = !playing;
-  document.getElementById("playBtn").textContent = playing ? "⏸️" : "▶️";
+playing = !playing;
+document.getElementById("playBtn").textContent = playing ? "⏸️" : "▶️";
+if (playing) {
+const speaker = charsInScene.find(c => c.speech && c.speech.trim() !== "");
+if (speaker) speakText(speaker.speech);
+} else if ('speechSynthesis' in window) {
+window.speechSynthesis.cancel();
+}
+}
+function speakText(txt) {
+if (!txt || !('speechSynthesis' in window)) return;
+window.speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(txt);
+u.lang = /[\u0980-\u09FF]/.test(txt) ? 'bn-IN' : 'en-US';
+window.speechSynthesis.speak(u);
 }
 function downloadPNG() {
-  const a = document.createElement("a");
-  a.download = "autodraft-scene.png";
-  a.href = canvas.toDataURL();
-  a.click();
+const a = document.createElement("a");
+a.download = "cartoon-scene.png";
+a.href = canvas.toDataURL();
+a.click();
 }
-
+function toggleRecord() {
+const btn = document.getElementById("recBtn");
+if (mediaRecorder && mediaRecorder.state === "recording") {
+mediaRecorder.stop();
+btn.textContent = "⏺️ Rec";
+btn.style.background = "";
+playing = false;
+document.getElementById("playBtn").textContent = "▶️";
+} else {
+recordedChunks = [];
+const stream = canvas.captureStream(30);
+mediaRecorder = new MediaRecorder(stream);
+mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+mediaRecorder.onstop = () => {
+const blob = new Blob(recordedChunks, { type: "video/webm" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "cartoon-video.webm";
+a.click();
+};
+mediaRecorder.start();
+btn.textContent = "⏹️ Stop";
+btn.style.background = "#991b1b";
+if (!playing) togglePlay();
+}
+}
 canvas.onpointerdown = e => {
-  const r = canvas.getBoundingClientRect();
-  const mx = (e.clientX - r.left) * (canvas.width / r.width);
-  const my = (e.clientY - r.top) * (canvas.height / r.height);
-  for (let i = charsInScene.length - 1; i >= 0; i--) {
-    const c = charsInScene[i];
-    if (Math.abs(mx - c.x) < 45 && Math.abs(my - c.y) < 55) {
-      dragItem = c; selUid = c.uid; updateTimeline(); break;
-    }
-  }
+const r = canvas.getBoundingClientRect();
+const mx = (e.clientX - r.left) * (canvas.width / r.width);
+const my = (e.clientY - r.top) * (canvas.height / r.height);
+for (let i = charsInScene.length - 1; i >= 0; i--) {
+const c = charsInScene[i];
+if (Math.abs(mx - c.x) < 45 && Math.abs(my - c.y) < 65) {
+dragItem = c; selUid = c.uid; updateTimeline(); break;
+}
+}
 };
 canvas.onpointermove = e => {
-  if (!dragItem) return;
-  const r = canvas.getBoundingClientRect();
-  dragItem.x = (e.clientX - r.left) * (canvas.width / r.width);
-  dragItem.y = (e.clientY - r.top) * (canvas.height / r.height);
+if (!dragItem) return;
+const r = canvas.getBoundingClientRect();
+dragItem.x = (e.clientX - r.left) * (canvas.width / r.width);
+dragItem.y = (e.clientY - r.top) * (canvas.height / r.height);
 };
 window.onpointerup = () => { dragItem = null; };
-
 function updateTimeline() {
-  const box = document.getElementById("timelineBox");
-  if (!charsInScene.length) {
-    box.innerHTML = '<p style="color:#777; text-align:center; font-size:12px;">No characters in scene. Click Character below to add.</p>';
-    return;
-  }
-  box.innerHTML = charsInScene.map(c => `
-    <div class="tl-item ${c.uid === selUid ? 'selected' : ''}" onclick="selUid=${c.uid}; updateTimeline();">
-      <span>${c.icon} <strong>${c.name}</strong> <small style="color:#aaa;">(${c.anim})</small></span>
-      <button class="secondary" style="padding:2px 6px; font-size:11px;" onclick="event.stopPropagation(); removeChar(${c.uid})">❌</button>
-    </div>
-  `).join("");
+const box = document.getElementById("timelineBox");
+if (!charsInScene.length) {
+box.innerHTML = 'No characters in scene. Click Character below to add.';
+return;
 }
-
+box.innerHTML = charsInScene.map(c => <div class="tl-item ${c.uid === selUid ? 'selected' : ''}" onclick="selUid=${c.uid}; updateTimeline();"> <span>${c.icon} <strong>${c.name}</strong> <small style="color:#aaa;">(${c.anim})</small></span> <button class="secondary" style="padding:2px 6px; font-size:11px;" onclick="event.stopPropagation(); removeChar(${c.uid})">❌</button> </div>).join("");
+}
 function removeChar(uid) {
-  charsInScene = charsInScene.filter(c => c.uid !== uid);
-  updateTimeline();
+charsInScene = charsInScene.filter(c => c.uid !== uid);
+updateTimeline();
 }
-
 function openSub(tab) {
-  const drawer = document.getElementById("subDrawer");
-  const content = document.getElementById("drawerContent");
-  drawer.classList.add("open");
-  if (tab === 'chars') {
-    content.innerHTML = `<h3>Add Character</h3><div class="grid-opt">` +
-      charList.map(c => `<button class="opt-btn" onclick="addChar('${c.id}')">${c.icon} ${c.name} <small style="color:#aaa;">(${c.cat})</small></button>`).join("") + `</div>`;
-  } else if (tab === 'bgs') {
-    content.innerHTML = `<h3>Select Background</h3><div class="grid-opt">` +
-      bgList.map(b => `<button class="opt-btn" onclick="setBg('${b.id}')">🖼️ ${b.name}</button>`).join("") + `</div>`;
-  } else if (tab === 'anims') {
-    const sel = charsInScene.find(c => c.uid === selUid);
-    if (!sel) { content.innerHTML = `<p>Please select or add a character first!</p>`; return; }
-    content.innerHTML = `<h3>Animation for ${sel.name}</h3><div class="grid-opt">` +
-      animTypes.map(a => `<button class="opt-btn" onclick="setAnim('${a}')">💃 ${a}</button>`).join("") + `</div>`;
-  }  } else if (tab === 'speech') {
-    const sel = charsInScene.find(c => c.uid === selUid);
-    if (!sel) { content.innerHTML = `<p>Please select or add a character first!</p>`; return; }
-    content.innerHTML = `<h3>Dialogue for ${sel.name}</h3>
-      <input id="speechInput" type="text" value="${sel.speech || ''}" placeholder="এখানে ডায়ালগ লিখুন (যেমন: এক কাপ চা দাও)...">
-      <div class="actions">
-        <button class="primary" onclick="saveSpeech()">💬 Save & Speak</button>
-        <button class="secondary" onclick="clearSpeech()">🗑️ Clear Text</button>
-      </div>`;
+const drawer = document.getElementById("subDrawer");
+const content = document.getElementById("drawerContent");
+drawer.classList.add("open");
+if (tab === 'chars') {
+content.innerHTML = <h3>Add Character</h3><div class="grid-opt"> +
+charList.map(c => <button class="opt-btn" onclick="addChar('${c.id}')">${c.icon} ${c.name} <small style="color:#aaa;">(${c.cat})</small></button>).join("") + </div>;
+} else if (tab === 'bgs') {
+content.innerHTML = <h3>Select Background</h3><div class="grid-opt"> +
+bgList.map(b => <button class="opt-btn" onclick="setBg('${b.id}')">🖼️ ${b.name}</button>).join("") + </div>;
+} else if (tab === 'anims') {
+const sel = charsInScene.find(c => c.uid === selUid);
+if (!sel) { content.innerHTML = <p>Please select or add a character first!</p>; return; }
+content.innerHTML = <h3>Animation for ${sel.name}</h3><div class="grid-opt"> +
+animTypes.map(a => <button class="opt-btn" onclick="setAnim('${a}')">💃 ${a}</button>).join("") + </div>;
+} else if (tab === 'speech') {
+const sel = charsInScene.find(c => c.uid === selUid);
+if (!sel) { content.innerHTML = <p>Please select or add a character first!</p>; return; }
+content.innerHTML = <h3>Dialogue for ${sel.name}</h3> <input id="speechInput" type="text" value="${sel.speech || ''}" placeholder="এখানে ডায়ালগ লিখুন (যেমন: এক কাপ চা দাও)..."> <div class="actions"> <button class="primary" onclick="saveSpeech()">💬 Save & Speak</button> <button class="secondary" onclick="clearSpeech()">🗑️ Clear Text</button> </div>;
 }
-
+}
 function closeSub() { document.getElementById("subDrawer").classList.remove("open"); }
-
 function addChar(id) {
-  const base = charList.find(c => c.id === id);
-  const uid = Date.now();
-  charsInScene.push({ uid, name: base.name, icon: base.icon, x: 320, y: 240, anim: "Idle" });
-  selUid = uid;
-  updateTimeline();
-  closeSub();
+const base = charList.find(c => c.id === id);
+const uid = Date.now();
+charsInScene.push({ uid, name: base.name, icon: base.icon, x: 320, y: 240, anim: "Idle", speech: "" });
+selUid = uid;
+updateTimeline();
+closeSub();
 }
-
 function setBg(id) {
-  activeBg = bgList.find(b => b.id === id);
-  closeSub();
+activeBg = bgList.find(b => b.id === id);
+closeSub();
 }
-
 function setAnim(anim) {
-  const sel = charsInScene.find(c => c.uid === selUid);
-  if (sel) sel.anim = anim;
-  updateTimeline();
-  closeSub();
+const sel = charsInScene.find(c => c.uid === selUid);
+if (sel) sel.anim = anim;
+updateTimeline();
+closeSub();
+}
 function saveSpeech() {
-  const sel = charsInScene.find(c => c.uid === selUid);
-  const txt = document.getElementById("speechInput").value.trim();
-  if (sel) {
-    sel.speech = txt;
-    sel.anim = "Lipsing Loop";
-    updateTimeline();
-    if (txt && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt);
-      u.lang = /[\u0980-\u09FF]/.test(txt) ? 'bn-IN' : 'en-US';
-      window.speechSynthesis.speak(u);
-    }
-  }
-  closeSub();
+const sel = charsInScene.find(c => c.uid === selUid);
+const txt = document.getElementById("speechInput").value.trim();
+if (sel) {
+sel.speech = txt;
+sel.anim = txt ? "Lipsing Loop" : "Idle";
+updateTimeline();
+speakText(txt);
+}
+closeSub();
 }
 function clearSpeech() {
-  const sel = charsInScene.find(c => c.uid === selUid);
-  if (sel) { sel.speech = ""; sel.anim = "Idle"; updateTimeline(); }
-  closeSub();
+const sel = charsInScene.find(c => c.uid === selUid);
+if (sel) { sel.speech = ""; sel.anim = "Idle"; updateTimeline(); }
+closeSub();
 }
-
-
 function openTool(type, btn) {
-  document.querySelectorAll('.tool').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  const ws = document.getElementById('workspace');
-  ws.classList.add('show');
-  document.getElementById('toolTitle').textContent = btn.querySelector('strong').textContent;
-  document.getElementById('fields').innerHTML = `<textarea id="toolInput" rows="3" placeholder="এখানে আপনার আইডিয়া লিখুন..."></textarea>`;
-  document.getElementById('actions').innerHTML = `<button class="primary" onclick="generateDemo('${type}')">✨ Generate</button>`;
-  document.getElementById('output').textContent = "Ready...";
+document.querySelectorAll('.tool').forEach(t => t.classList.remove('active'));
+btn.classList.add('active');
+const ws = document.getElementById('workspace');
+ws.classList.add('show');
+document.getElementById('toolTitle').textContent = btn.querySelector('strong').textContent;
+document.getElementById('fields').innerHTML = <textarea id="toolInput" rows="3" placeholder="এখানে আপনার আইডিয়া লিখুন..."></textarea>;
+document.getElementById('actions').innerHTML = <button class="primary" onclick="generateDemo('${type}')">✨ Generate</button>;
+document.getElementById('output').textContent = "Ready...";
 }
-
 function generateDemo(type) {
-  const val = document.getElementById('toolInput').value || "Sample Topic";
-  document.getElementById('output').textContent = `[${type.toUpperCase()} RESULT]\n\n"${val}"-এর জন্য কনটেন্ট তৈরি হয়েছে!`;
+const val = document.getElementById('toolInput').value || "Sample Topic";
+document.getElementById('output').textContent = [${type.toUpperCase()} RESULT]\n\n"${val}"-এর জন্য কনটেন্ট তৈরি হয়েছে!;
 }
-
 function renderLoop() {
-  if (playing) {
-    animTime += 0.03;
-    document.getElementById("timeTxt").textContent = animTime.toFixed(1) + "s";
-  }
-  ctx.fillStyle = activeBg.sky;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = activeBg.ground;
-  ctx.fillRect(0, 260, canvas.width, 100);
-  
-  if (activeBg.shop) {
-    ctx.fillStyle = "#8d6e63";
-    ctx.fillRect(40, 150, 140, 110);
-    ctx.fillStyle = "#ffb300";
-    ctx.fillRect(35, 140, 150, 20);
-    ctx.fillStyle = "#000";
-    ctx.font = "bold 12px sans-serif";
-    ctx.fillText("CHAI DUKAAN", 65, 154);
-  }
-  
-    charsInScene.forEach(c => {
-    let ox = 0, oy = 0, legSwing = 0, mouthOpen = 2;
-    if (playing) {
-      if (c.anim === "Walk") {
-        ox = Math.sin(animTime * 2) * 30;
-        oy = Math.abs(Math.sin(animTime * 8)) * -6;
-        legSwing = Math.sin(animTime * 8) * 12;
-      } else if (c.anim.includes("Lipsing")) {
-        mouthOpen = 3 + Math.abs(Math.sin(animTime * 16)) * 6;
-      }
-    }
-    const x = c.x + ox, y = c.y + oy;
-
-    if (c.name === "Bhoot") {
-      // ভূত কার্টুন বডি
-      ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-      ctx.beginPath();
-      ctx.arc(x, y - 35, 22, Math.PI, 0);
-      ctx.lineTo(x + 22, y + 15);
-      ctx.lineTo(x + 11, y + 5);
-      ctx.lineTo(x, y + 15);
-      ctx.lineTo(x - 11, y + 5);
-      ctx.lineTo(x - 22, y + 15);
-      ctx.closePath();
-      ctx.fill();
-    } else {
-      const isSit = c.anim === "Sitting";
-      const shirtColor = c.name === "Dhruv" ? "#3b82f6" : c.name === "Riya" ? "#ec4899" : c.name === "Ramu Kaka" ? "#f59e0b" : "#10b981";
-
-      // পা (Legs)
-      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 6; ctx.lineCap = "round";
-      ctx.beginPath();
-      if (isSit) {
-        ctx.moveTo(x - 8, y + 10); ctx.lineTo(x - 8, y + 25); ctx.lineTo(x - 22, y + 25);
-        ctx.moveTo(x + 8, y + 10); ctx.lineTo(x + 8, y + 25); ctx.lineTo(x + 22, y + 25);
-      } else {
-        ctx.moveTo(x - 8, y + 10); ctx.lineTo(x - 8 - legSwing, y + 40);
-        ctx.moveTo(x + 8, y + 10); ctx.lineTo(x + 8 + legSwing, y + 40);
-      }
-      ctx.stroke();
-
-      // শরীর / জামা (Body)
-      ctx.fillStyle = shirtColor;
-      ctx.beginPath();
-      ctx.roundRect(x - 16, y - 22, 32, 34, 8);
-      ctx.fill();
-
-      // হাত (Arms)
-      ctx.strokeStyle = "#ffcc99"; ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(x - 16, y - 16); ctx.lineTo(x - 24, y + 6 - legSwing * 0.5);
-      ctx.moveTo(x + 16, y - 16); ctx.lineTo(x + 24, y + 6 + legSwing * 0.5);
-      ctx.stroke();
-
-      // মাথা (Head)
-      ctx.fillStyle = "#ffcc99";
-      ctx.beginPath();
-      ctx.arc(x, y - 40, 18, 0, Math.PI * 2);
-      ctx.fill();
-
-      // চুল (Hair)
-      ctx.fillStyle = c.name === "Ramu Kaka" ? "#e2e8f0" : "#1e1b18";
-      ctx.beginPath();
-      ctx.arc(x, y - 44, 18, Math.PI, 0);
-      ctx.fill();
-    }
-
-    // চোখ (Eyes)
-    ctx.fillStyle = "#000";
-    ctx.beginPath();
-    ctx.arc(x - 6, y - 41, 2.5, 0, Math.PI * 2);
-    ctx.arc(x + 6, y - 41, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // মুখ / ঠোঁট (Mouth - কথা বলার সময় নড়বে)
-    ctx.fillStyle = "#b91c1c";
-    ctx.beginPath();
-    ctx.ellipse(x, y - 31, 5, mouthOpen, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // স্পিচ বাবল (Speech Bubble)
-    if (c.speech) {
-      ctx.font = "bold 12px sans-serif";
-      const w = Math.max(60, ctx.measureText(c.speech).width + 18);
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.roundRect(x - w / 2, y - 92, w, 24, 10);
-      ctx.fill();
-      ctx.fillStyle = "#000000";
-      ctx.textAlign = "center";
-      ctx.fillText(c.speech, x, y - 76);
-    }
-
-    // সিলেকশন বক্স
-    if (c.uid === selUid) {
-      ctx.strokeStyle = "#8b7cff"; ctx.lineWidth = 2;
-      ctx.strokeRect(x - 32, y - 64, 64, 110);
-    }
-  });
-  requestAnimationFrame(renderLoop);
+if (playing) {
+animTime += 0.03;
+document.getElementById("timeTxt").textContent = animTime.toFixed(1) + "s";
+}
+ctx.fillStyle = activeBg.sky;
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = activeBg.ground;
+ctx.fillRect(0, 260, canvas.width, 100);
+if (activeBg.shop) {
+ctx.fillStyle = "#8d6e63";
+ctx.fillRect(40, 150, 140, 110);
+ctx.fillStyle = "#ffb300";
+ctx.fillRect(35, 140, 150, 20);
+ctx.fillStyle = "#000";
+ctx.font = "bold 12px sans-serif";
+ctx.textAlign = "left";
+ctx.fillText("CHAI DUKAAN", 65, 154);
+}
+charsInScene.forEach(c => {
+let ox = 0, oy = 0, legSwing = 0, mouthOpen = 2;
+if (playing) {
+if (c.anim === "Walk") {
+ox = Math.sin(animTime * 2) * 30;
+oy = Math.abs(Math.sin(animTime * 8)) * -6;
+legSwing = Math.sin(animTime * 8) * 12;
+} else if (c.anim.includes("Lipsing")) {
+mouthOpen = 3 + Math.abs(Math.sin(animTime * 16)) * 6;
+}
+}
+const x = c.x + ox, y = c.y + oy;
+if (c.name === "Bhoot") {
+ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+ctx.beginPath();
+ctx.arc(x, y - 35, 22, Math.PI, 0);
+ctx.lineTo(x + 22, y + 15);
+ctx.lineTo(x + 11, y + 5);
+ctx.lineTo(x, y + 15);
+ctx.lineTo(x - 11, y + 5);
+ctx.lineTo(x - 22, y + 15);
+ctx.closePath();
+ctx.fill();
+} else {
+const isSit = c.anim === "Sitting";
+const shirtColor = c.name === "Dhruv" ? "#3b82f6" : c.name === "Riya" ? "#ec4899" : c.name === "Ramu Kaka" ? "#f59e0b" : "#10b981";
+ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 6; ctx.lineCap = "round";
+ctx.beginPath();
+if (isSit) {
+ctx.moveTo(x - 8, y + 10); ctx.lineTo(x - 8, y + 25); ctx.lineTo(x - 22, y + 25);
+ctx.moveTo(x + 8, y + 10); ctx.lineTo(x + 8, y + 25); ctx.lineTo(x + 22, y + 25);
+} else {
+ctx.moveTo(x - 8, y + 10); ctx.lineTo(x - 8 - legSwing, y + 40);
+ctx.moveTo(x + 8, y + 10); ctx.lineTo(x + 8 + legSwing, y + 40);
+}
+ctx.stroke();
+ctx.fillStyle = shirtColor;
+ctx.beginPath();
+ctx.roundRect(x - 16, y - 22, 32, 34, 8);
+ctx.fill();
+ctx.strokeStyle = "#ffcc99"; ctx.lineWidth = 5;
+ctx.beginPath();
+ctx.moveTo(x - 16, y - 16); ctx.lineTo(x - 24, y + 6 - legSwing * 0.5);
+ctx.moveTo(x + 16, y - 16); ctx.lineTo(x + 24, y + 6 + legSwing * 0.5);
+ctx.stroke();
+ctx.fillStyle = "#ffcc99";
+ctx.beginPath();
+ctx.arc(x, y - 40, 18, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = c.name === "Ramu Kaka" ? "#e2e8f0" : "#1e1b18";
+ctx.beginPath();
+ctx.arc(x, y - 44, 18, Math.PI, 0);
+ctx.fill();
+}
+ctx.fillStyle = "#000";
+ctx.beginPath();
+ctx.arc(x - 6, y - 41, 2.5, 0, Math.PI * 2);
+ctx.arc(x + 6, y - 41, 2.5, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = "#b91c1c";
+ctx.beginPath();
+ctx.ellipse(x, y - 31, 5, mouthOpen, 0, 0, Math.PI * 2);
+ctx.fill();
+if (c.speech) {
+ctx.font = "bold 12px sans-serif";
+const w = Math.max(60, ctx.measureText(c.speech).width + 18);
+ctx.fillStyle = "#ffffff";
+ctx.beginPath();
+ctx.roundRect(x - w / 2, y - 92, w, 24, 10);
+ctx.fill();
+ctx.fillStyle = "#000000";
+ctx.textAlign = "center";
+ctx.fillText(c.speech, x, y - 76);
+}
+if (c.uid === selUid) {
+ctx.strokeStyle = "#8b7cff"; ctx.lineWidth = 2;
+ctx.strokeRect(x - 32, y - 64, 64, 110);
+}
+});
+requestAnimationFrame(renderLoop);
 }
 renderLoop();
 
-</script>
-</body>
-</html>
 
