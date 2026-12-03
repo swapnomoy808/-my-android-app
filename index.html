@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,6 +15,8 @@
     --text: #f3f5ff;
     --muted: #aab5d0;
     --accent: #8b7cff;
+    --track-blue: #1e62d0;
+    --track-green: #238636;
   }
   * { box-sizing: border-box; }
   body {
@@ -23,36 +26,26 @@
     color: var(--text);
   }
   header {
-    padding: 26px 18px 18px;
+    padding: 22px 18px 16px;
     text-align: center;
     border-bottom: 1px solid var(--line);
     background: #0b1020cc;
   }
-  header h1 {
-    margin: 0;
-    font-size: clamp(25px, 5vw, 38px);
-  }
+  header h1 { margin: 0; font-size: clamp(24px, 5vw, 36px); }
   header h1 span { color: var(--accent); }
-  header p {
-    color: var(--muted);
-    margin: 8px 0 0;
-    font-size: 14px;
-  }
-  main {
-    max-width: 1100px;
-    margin: 24px auto;
-    padding: 0 16px;
-  }
+  header p { color: var(--muted); margin: 6px 0 0; font-size: 14px; }
+  main { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+  
   .tools {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 12px;
   }
   .tool {
     border: 1px solid var(--line);
     background: linear-gradient(145deg, var(--panel2), var(--panel));
     border-radius: 16px;
-    padding: 16px;
+    padding: 15px;
     text-align: left;
     color: var(--text);
     cursor: pointer;
@@ -64,7 +57,7 @@
     box-shadow: 0 8px 25px #0005;
   }
   .tool .emoji { font-size: 24px; display: block; margin-bottom: 6px; }
-  .tool strong { display: block; font-size: 16px; }
+  .tool strong { display: block; font-size: 15px; }
   .tool small { color: var(--muted); font-size: 12px; display: block; margin-top: 4px; }
   
   .workspace {
@@ -72,18 +65,13 @@
     background: #111a2d;
     border: 1px solid var(--line);
     border-radius: 18px;
-    padding: 20px;
+    padding: 18px;
     display: none;
   }
   .workspace.show { display: block; }
   .hint { color: var(--muted); font-size: 14px; margin-top: -10px; }
   
-  label {
-    display: block;
-    margin: 13px 0 6px;
-    color: #dce3ff;
-    font-size: 14px;
-  }
+  label { display: block; margin: 13px 0 6px; color: #dce3ff; font-size: 14px; }
   input, textarea, select {
     width: 100%;
     background: #0b1222;
@@ -95,58 +83,121 @@
   }
   textarea { min-height: 90px; resize: vertical; }
   
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 16px;
-  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
   button.primary, button.secondary {
-    border: none;
-    border-radius: 10px;
-    padding: 12px 18px;
-    font-weight: 600;
-    cursor: pointer;
-    font-size: 14px;
+    border: none; border-radius: 10px; padding: 10px 16px;
+    font-weight: 600; cursor: pointer; font-size: 13px;
   }
   button.primary { background: var(--accent); color: #fff; }
   button.secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
   
   .output {
-    margin-top: 16px;
-    background: #0a1120;
+    margin-top: 16px; background: #0a1120; border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px; min-height: 80px;
+    white-space: pre-wrap; line-height: 1.5; font-size: 14px;
+  }
+  canvas.draw-board {
+    width: 100%; height: 260px; background: white;
+    border-radius: 10px; touch-action: none; display: block; margin-top: 10px;
+  }
+
+  .anim-studio {
+    background: #121318;
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 14px;
-    min-height: 90px;
-    white-space: pre-wrap;
-    line-height: 1.5;
-    font-size: 14px;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-top: 12px;
   }
-  canvas {
+  .anim-topbar {
+    background: #1b1d24;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #323644;
+  }
+  canvas#animStage {
     width: 100%;
-    height: 260px;
-    background: white;
-    border-radius: 10px;
-    touch-action: none;
+    height: auto;
+    aspect-ratio: 16/9;
+    background: #6ec6ff;
     display: block;
-    margin-top: 10px;
+    touch-action: none;
+    cursor: grab;
   }
-  .notice {
-    margin-top: 15px;
-    color: #c4cde2;
-    font-size: 12px;
-    line-height: 1.5;
+  .anim-controls {
+    background: #1b1d24;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #323644;
+    border-bottom: 1px solid #323644;
   }
-  footer {
-    text-align: center;
-    color: var(--muted);
-    font-size: 12px;
-    padding: 28px 12px;
+  .anim-timeline {
+    background: #16181f;
+    padding: 10px;
+    max-height: 160px;
+    overflow-y: auto;
   }
+  .track-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+  }
+  .track-lock {
+    width: 26px; height: 26px; background: #1d4ed8;
+    border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  .track-clip {
+    flex: 1; height: 28px; background: var(--track-blue);
+    border-radius: 6px; padding: 0 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; cursor: pointer;
+  }
+  .track-clip.bg-clip { background: var(--track-green); }
+  .anim-bottom-nav {
+    background: #1b1d24;
+    padding: 10px;
+    display: flex;
+    justify-content: space-around;
+    border-top: 1px solid #323644;
+  }
+  .nav-btn {
+    background: none; border: none; color: #dce3ff;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 4px; font-size: 12px; cursor: pointer;
+  }
+  .nav-btn span { font-size: 18px; }
+
+  .drawer {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    display: none; justify-content: center; align-items: flex-end; z-index: 999;
+  }
+  .drawer.open { display: flex; }
+  .drawer-content {
+    background: #1b1d24; width: 100%; max-width: 600px; height: 78vh;
+    border-radius: 18px 18px 0 0; border: 1px solid #323644;
+    display: flex; flex-direction: column; padding: 16px;
+  }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; }
+  .chip {
+    background: #262934; border: 1px solid #323644; color: #fff;
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; white-space: nowrap; cursor: pointer;
+  }
+  .chip.active { background: #fff; color: #000; font-weight: 600; }
+  .grid-list {
+    flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px;
+  }
+  .card {
+    background: #121318; border: 1px solid #323644; border-radius: 12px;
+    padding: 12px; display: flex; flex-direction: column; align-items: center; cursor: pointer;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card .avatar { font-size: 42px; margin: 6px 0; }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px 12px; }
   @media (max-width: 520px) {
-    main { padding: 0 12px; }
-    .workspace { padding: 15px; }
+    main { padding: 0 10px; }
+    .workspace { padding: 12px; }
     .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
@@ -155,12 +206,12 @@
 
 <header>
   <h1>AutoDraft <span>AI Studio</span></h1>
-  <p>Your all-in-one creative workspace - 10 useful tools</p>
+  <p>2D Animation & Creative Workspace - 10 Tools</p>
 </header>
 
 <main>
   <section class="tools" id="toolGrid">
-    <button class="tool" data-tool="animation"><span class="emoji">🎬</span><strong>Animation Studio</strong><small>Animate text & concepts</small></button>
+    <button class="tool" data-tool="animation"><span class="emoji">🎬</span><strong>2D Animation Studio</strong><small>Characters, Poses & Timeline</small></button>
     <button class="tool" data-tool="cinema"><span class="emoji">🎥</span><strong>Cinema Studio</strong><small>Movie scene planner</small></button>
     <button class="tool" data-tool="ad"><span class="emoji">📢</span><strong>Ad Studio</strong><small>Product ad copy</small></button>
     <button class="tool" data-tool="whiteboard"><span class="emoji">✏️</span><strong>Whiteboard</strong><small>Draw and sketch</small></button>
@@ -178,22 +229,23 @@
     <div id="fields"></div>
     <div class="actions" id="actions"></div>
     <div class="output" id="output" aria-live="polite">Your generated draft will appear here...</div>
-    <p class="notice">Note: This starter version runs in your browser. It creates drafts, prompts, and plans locally.</p>
   </section>
 </main>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this) closeDrawer()">
+  <div class="drawer-content" id="drawerBody"></div>
+</div>
 
 <footer>Made with ❤️ AutoDraft AI Studio</footer>
 
 <script>
 const configs = {
-  animation: { title: "Animation Studio", hint: "Create a short animated text concept.", fields: [["text", "Text or message", "Your animated title"], ["style", "Animation style", "Smooth fade & bounce"]] },
   cinema: { title: "Cinema Studio", hint: "Turn a scene idea into a simple movie shot plan.", fields: [["idea", "Scene idea", "A hero enters a dark room"], ["mood", "Mood / Lighting", "Dramatic, neon blue"]] },
   ad: { title: "Ad Studio", hint: "Draft a promotional advertisement.", fields: [["product", "Product or service", "Wireless headphones"], ["audience", "Target audience", "Students & gamers"]] },
   seo: { title: "Video SEO Writer", hint: "Generate a video title, description outline, and tags.", fields: [["topic", "Video topic", "How to learn coding fast"]] },
   story: { title: "Story Writer", hint: "Build a story opening from your idea.", fields: [["idea", "Story idea", "A child discovers a secret door"]] },
   guru: { title: "AI Guru", hint: "Create a useful learning plan for a topic.", fields: [["topic", "What do you want to learn?", "JavaScript basics"]] },
   image: { title: "Image Prompt Maker", hint: "Write a detailed prompt for an image generator.", fields: [["subject", "Image subject", "Futuristic cyberpunk city at night"]] },
-  voice: { title: "AI Voice Studio", hint: "Read text aloud using your device voice.", fields: [["speech", "Text to speak", "Welcome to AutoDraft AI Studio!"]] },
   video: { title: "Video Studio", hint: "Create a short video structure and voiceover draft.", fields: [["topic", "Video topic", "5 tips for productivity"]] }
 };
 
@@ -202,106 +254,234 @@ const ws = document.getElementById("workspace");
 const fields = document.getElementById("fields");
 const actions = document.getElementById("actions");
 const output = document.getElementById("output");
-let current = "";
 
+Use code with caution.
+const characterDB = [
+{ id: "dhruv", name: "Dhruv", category: "Desi", icon: "🧍🏽‍♂️" },
+{ id: "ramu", name: "Ramu Kaka", category: "Village", icon: "👳🏽‍♂️" },
+{ id: "bhola", name: "Bhola Villager", category: "Village", icon: "🧔🏽" },
+{ id: "riya", name: "Riya", category: "Desi", icon: "👩🏽" },
+{ id: "alex", name: "Alex", category: "Western", icon: "👱🏻‍♂️" },
+{ id: "ghost", name: "Bhoot", category: "Horror", icon: "👻" }
+];
+const animationsList = ["Idle", "Walk", "Sitting", "Lipsing Loop", "Angry Lipsing", "Lipsing With Hand"];
+const anglesList = ["FRONT", "3/4 FRONT", "3/4 BACK", "BACK", "SIDE"];
+const backgroundsDB = [
+{ id: "tea_stall", name: "Village Chai Ki Dukaan", sky: "#6ec6ff", ground: "#558b2f", shop: true },
+{ id: "night_street", name: "Night Village Road", sky: "#1a237e", ground: "#263238", shop: false },
+{ id: "park", name: "Sunny Green Park", sky: "#81d4fa", ground: "#43a047", shop: false }
+];
+let currentBg = backgroundsDB[0];
+let sceneObjects = [
+{ uid: 1, charId: "dhruv", name: "Dhruv", icon: "🧍🏽‍♂️", x: 180, y: 240, anim: "Lipsing Loop", angle: "3/4 FRONT" },
+{ uid: 2, charId: "ramu", name: "Ramu Kaka", icon: "👳🏽‍♂️", x: 420, y: 245, anim: "Sitting", angle: "FRONT" }
+];
+let selectedUid = 1;
+let isPlaying = false;
+let animTime = 0;
+let animLoopId = null;
+function initAnimationStudio() {
+document.getElementById("toolTitle").textContent = "2D Animation Studio";
+document.getElementById("toolHint").textContent = "Drag characters on screen, choose poses, and play scene.";
+output.style.display = "none";
+fields.innerHTML = <div class="anim-studio"> <div class="anim-topbar"> <span style="font-size:13px; font-weight:600;">Scene 1</span> <div style="display:flex; gap:6px;"> <button class="secondary" style="padding:6px 10px;" onclick="openDrawer('characters')">+ Character</button> <button class="primary" style="padding:6px 10px;" onclick="exportAnimFrame()">⬇️ PNG</button> </div> </div> <canvas id="animStage" width="640" height="360"></canvas> <div class="anim-controls"> <div style="display:flex; align-items:center; gap:12px;"> <button class="nav-btn" onclick="resetAnimTime()"><span>⏮️</span></button> <button class="nav-btn" onclick="toggleAnimPlay()"><span id="animPlayIcon">▶️</span></button> <span id="animTimeText" style="font-size:12px; color:#aaa;">00:00s</span> </div> <span style="font-size:11px; color:#aaa;">Touch & drag to move</span> </div> <div class="anim-timeline" id="animTrackList"></div> <div class="anim-bottom-nav"> <button class="nav-btn" onclick="openDrawer('characters')"><span>🏃</span>Character</button> <button class="nav-btn" onclick="openDrawer('backgrounds')"><span>🖼️</span>Background</button> <button class="nav-btn" onclick="openDrawer('animations')"><span>🎭</span>Animations</button> <button class="nav-btn" onclick="clearAnimStage()"><span>🗑️</span>Clear</button> </div> </div>;
+const stage = document.getElementById("animStage");
+const ctx = stage.getContext("2d");
+let draggingObj = null;
+stage.onpointerdown = e => {
+const r = stage.getBoundingClientRect();
+const mx = (e.clientX - r.left) * (stage.width / r.width);
+const my = (e.clientY - r.top) * (stage.height / r.height);
+for (let i = sceneObjects.length - 1; i >= 0; i--) {
+const o = sceneObjects[i];
+if (Math.abs(mx - o.x) < 45 && Math.abs(my - o.y) < 55) {
+draggingObj = o;
+selectedUid = o.uid;
+renderAnimTimeline();
+break;
+}
+}
+};
+stage.onpointermove = e => {
+if (!draggingObj) return;
+const r = stage.getBoundingClientRect();
+draggingObj.x = (e.clientX - r.left) * (stage.width / r.width);
+draggingObj.y = (e.clientY - r.top) * (stage.height / r.height);
+};
+window.onpointerup = () => draggingObj = null;
+renderAnimTimeline();
+if (animLoopId) cancelAnimationFrame(animLoopId);
+function loop() {
+if (!document.getElementById("animStage")) return;
+ctx.fillStyle = currentBg.sky;
+ctx.fillRect(0, 0, stage.width, stage.height);
+ctx.fillStyle = currentBg.ground;
+ctx.fillRect(0, 250, stage.width, 110);
+if (currentBg.shop) {
+ctx.fillStyle = "#d87a4a"; ctx.fillRect(60, 140, 130, 115);
+ctx.fillStyle = "#8d5524"; ctx.beginPath(); ctx.moveTo(50, 140); ctx.lineTo(125, 95); ctx.lineTo(200, 140); ctx.fill();
+ctx.fillStyle = "#6d6875"; ctx.fillRect(210, 125, 200, 130);
+ctx.fillStyle = "#4a4e69"; for (let y = 135; y < 250; y += 12) ctx.fillRect(220, y, 180, 6);
+ctx.fillStyle = "#e07a5f"; ctx.fillRect(430, 145, 150, 110);
+ctx.fillStyle = "#f4a261"; ctx.fillRect(445, 125, 120, 22);
+ctx.fillStyle = "#000"; ctx.font = "bold 11px sans-serif"; ctx.fillText("चाय की दुकान", 468, 140);
+}
+sceneObjects.forEach(obj => {
+let ox = 0, oy = 0;
+let sx = obj.angle.includes("BACK") ? -1 : 1;
+if (isPlaying) {
+if (obj.anim === "Walk") { ox = Math.sin(animTime * 2) * 35; oy = Math.abs(Math.cos(animTime * 8)) * -6; }
+else if (obj.anim.includes("Lipsing")) { oy = Math.sin(animTime * 12) * 2; }
+else if (obj.anim === "Angry Lipsing") { ox = Math.sin(animTime * 25) * 3; }
+}
+ctx.save();
+ctx.translate(obj.x + ox, obj.y + oy);
+if (obj.uid === selectedUid) {
+ctx.strokeStyle = "#ffeb3b"; ctx.lineWidth = 2;
+ctx.beginPath(); ctx.ellipse(0, 35, 28, 10, 0, 0, Math.PI * 2); ctx.stroke();
+}
+ctx.scale(sx, 1);
+ctx.font = "74px serif"; ctx.textAlign = "center"; ctx.fillText(obj.icon, 0, 25);
+ctx.restore();
+ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(obj.x + ox - 45, obj.y + oy - 68, 90, 18);
+ctx.fillStyle = "#fff"; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+ctx.fillText(${obj.name} (${obj.anim}), obj.x + ox, obj.y + oy - 56);
+});
+if (isPlaying) {
+animTime += 0.04;
+const tEl = document.getElementById("animTimeText");
+if (tEl) tEl.textContent = 00:${String(Math.floor(animTime) % 60).padStart(2, '0')}s;
+}
+animLoopId = requestAnimationFrame(loop);
+}
+loop();
+}
+function renderAnimTimeline() {
+const list = document.getElementById("animTrackList");
+if (!list) return;
+list.innerHTML = <div class="track-row"><div class="track-lock">🖼️</div><div class="track-clip bg-clip"><span>BG: ${currentBg.name}</span><span>0s - 30s</span></div></div>;
+sceneObjects.forEach(obj => {
+const row = document.createElement("div");
+row.className = "track-row";
+row.innerHTML =  <div class="track-lock">🔒</div> <div class="track-clip" style="${obj.uid === selectedUid ? 'border: 1.5px solid #fff;' : ''}" onclick="selectedUid=${obj.uid}; renderAnimTimeline();"> <span>🏃 ${obj.name} — ${obj.anim} [${obj.angle}]</span> <span onclick="event.stopPropagation(); sceneObjects=sceneObjects.filter(o=>o.uid!==${obj.uid}); renderAnimTimeline();">✖</span> </div>;
+list.appendChild(row);
+});
+}
+function openDrawer(type) {
+const drawer = document.getElementById("drawer");
+const body = document.getElementById("drawerBody");
+drawer.classList.add("open");
+if (type === "characters") {
+body.innerHTML = <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"> <h3 style="margin:0;">Characters</h3><button class="secondary" onclick="closeDrawer()">✕</button> </div> <input placeholder="Search Characters..." oninput="renderCharCards(characterDB.filter(c=>c.name.toLowerCase().includes(this.value.toLowerCase())))"> <div class="chips"> ${["All", "Desi", "Village", "Western", "Horror"].map(cat =>${cat}).join("")} </div> <div class="grid-list" id="charGrid"></div>;
+renderCharCards(characterDB);
+} else if (type === "animations") {
+const activeObj = sceneObjects.find(o => o.uid === selectedUid);
+if (!activeObj) { body.innerHTML = <p>Please add or select a character first!</p>; return; }
+body.innerHTML = <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"> <h3 style="margin:0;">${activeObj.icon} ${activeObj.name} - Poses</h3><button class="secondary" onclick="closeDrawer()">✕</button> </div> <div class="chips"> ${anglesList.map(ang =>${ang}).join("")} </div> <div class="grid-list"> ${animationsList.map(anim => 🕺${anim}Tap to apply).join("")} </div>;
+} else if (type === "backgrounds") {
+body.innerHTML = <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"> <h3 style="margin:0;">Backgrounds</h3><button class="secondary" onclick="closeDrawer()">✕</button> </div> <div class="grid-list"> ${backgroundsDB.map(bg =>🏞️${bg.name}).join("")} </div>;
+}
+}
+function renderCharCards(list) {
+document.getElementById("charGrid").innerHTML = list.map(c =>  <div class="card" onclick="addAnimChar('${c.id}')"> <div class="avatar">${c.icon}</div><strong>${c.name}</strong><small>${c.category}</small> </div>).join("");
+}
+function addAnimChar(id) {
+const c = characterDB.find(x => x.id === id);
+const obj = { uid: Date.now(), charId: c.id, name: c.name, icon: c.icon, x: 220, y: 245, anim: "Idle", angle: "3/4 FRONT" };
+sceneObjects.push(obj); selectedUid = obj.uid; renderAnimTimeline(); closeDrawer();
+}
+function setObjAnim(anim) { const o = sceneObjects.find(x => x.uid === selectedUid); if (o) { o.anim = anim; renderAnimTimeline(); closeDrawer(); } }
+function setAnimAngle(ang) { const o = sceneObjects.find(x => x.uid === selectedUid); if (o) { o.angle = ang; renderAnimTimeline(); openDrawer("animations"); } }
+function closeDrawer() { document.getElementById("drawer").classList.remove("open"); }
+function toggleAnimPlay() { isPlaying = !isPlaying; document.getElementById("animPlayIcon").textContent = isPlaying ? "⏸️" : "▶️"; }
+function resetAnimTime() { animTime = 0; document.getElementById("animTimeText").textContent = "00:00s"; }
+function clearAnimStage() { sceneObjects = []; renderAnimTimeline(); }
+function exportAnimFrame() { const a = document.createElement("a"); a.download = "autodraft-scene.png"; a.href = document.getElementById("animStage").toDataURL(); a.click(); }
 function addButton(label, fn, secondary = false) {
-  const b = document.createElement("button");
-  b.textContent = label;
-  b.className = secondary ? "secondary" : "primary";
-  b.onclick = fn;
-  actions.appendChild(b);
+const b = document.createElement("button");
+b.textContent = label;
+b.className = secondary ? "secondary" : "primary";
+b.onclick = fn;
+actions.appendChild(b);
 }
-
 function selectTool(name) {
-  current = name;
-  document.querySelectorAll(".tool").forEach(b => b.classList.toggle("active", b.dataset.tool === name));
-  ws.classList.add("show");
-  output.textContent = "Ready...";
-  fields.innerHTML = "";
-  actions.innerHTML = "";
-
-  if (name === "whiteboard") {
-    document.getElementById("toolTitle").textContent = "Whiteboard";
-    document.getElementById("toolHint").textContent = "Draw or sketch freely with your finger or mouse.";
-    const canvas = document.createElement("canvas");
-    canvas.width = 800; canvas.height = 300;
-    fields.appendChild(canvas);
-    const ctx = canvas.getContext("2d");
-    ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#0b1020";
-    let drawing = false;
-    const getPos = e => {
-      const r = canvas.getBoundingClientRect();
-      const t = e.touches ? e.touches[0] : e;
-      return [(t.clientX - r.left) * (canvas.width / r.width), (t.clientY - r.top) * (canvas.height / r.height)];
-    };
-    canvas.onpointerdown = e => { drawing = true; ctx.beginPath(); ctx.moveTo(...getPos(e)); };
-    canvas.onpointermove = e => { if (drawing) { ctx.lineTo(...getPos(e)); ctx.stroke(); } };
-    window.onpointerup = () => drawing = false;
-    addButton("Clear Board", () => ctx.clearRect(0, 0, canvas.width, canvas.height), true);
-    return;
-  }
-
-  if (name === "voice") {
-    document.getElementById("toolTitle").textContent = "AI Voice Studio";
-    document.getElementById("toolHint").textContent = "Type text below and press Speak.";
-    fields.innerHTML = `<label for="f_speech">Text to speak</label><textarea id="f_speech" placeholder="Enter text here..."></textarea>`;
-    addButton("Speak Aloud", () => {
-      const txt = document.getElementById("f_speech").value || "Hello! Welcome to AutoDraft AI Studio.";
-      output.textContent = "Speaking: " + txt;
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt));
-      } else {
-        output.textContent = "Voice synthesis is not supported on this device.";
-      }
-    });
-    return;
-  }  const cfg = configs[name];
-  document.getElementById("toolTitle").textContent = cfg.title;
-  document.getElementById("toolHint").textContent = cfg.hint;
-
-  cfg.fields.forEach(([id, label, placeholder]) => {
-    const l = document.createElement("label");
-    l.htmlFor = "f_" + id;
-    l.textContent = label;
-    const inp = document.createElement("input");
-    inp.id = "f_" + id;
-    inp.placeholder = placeholder;
-    fields.append(l, inp);
-  });
-
-  addButton("Create Draft", () => {
-    const vals = {};
-    cfg.fields.forEach(([id]) => vals[id] = document.getElementById("f_" + id).value.trim() || "Sample Input");
-    if (name === "animation") output.textContent = `🎬 ANIMATION PLAN\nText: "${vals.text}"\nStyle: ${vals.style}\nTimeline: 0s Fade In -> 1.5s Pop Effect -> 3s Smooth Exit.`;
-    if (name === "cinema") output.textContent = `🎥 MOVIE SHOT LIST\nScene: ${vals.idea}\nMood: ${vals.mood}\nShot 1: Wide establishing shot.\nShot 2: Close-up on character reaction.\nShot 3: Over-the-shoulder tracking shot.`;
-    if (name === "ad") output.textContent = `📢 AD COPY\nHeadline: Upgrade Your Experience with ${vals.product}!\nTarget: ${vals.audience}\nBody: Looking for the best ${vals.product}? Get yours today and feel the difference. Limited offer!`;
-    if (name === "seo") output.textContent = `🔍 VIDEO SEO\nTitle: ${vals.topic} (Complete Guide 2026)\nDescription: In this video, we cover everything about ${vals.topic}.\nTags: #${vals.topic.replace(/\s+/g, '')} #Tutorial #Trending`;
-    if (name === "story") output.textContent = `📖 STORY OPENING\nIt started with ${vals.idea}. Nobody knew what lay ahead, but taking that first step changed everything forever...`;
-    if (name === "guru") output.textContent = `🎓 LEARNING ROADMAP: ${vals.topic}\nStep 1: Understand core concepts.\nStep 2: Watch beginner examples.\nStep 3: Build a small practice project.`;
-    if (name === "image") output.textContent = `🖼️ AI IMAGE PROMPT\n"${vals.subject}, ultra-detailed, cinematic lighting, 8k resolution, sharp focus, masterpiece, trending on ArtStation"`;
-    if (name === "video") output.textContent = `🎞️ VIDEO SCRIPT\n[0:00 Hook] Did you know this about ${vals.topic}?\n[0:15 Main Content] Here are the key points you need to know.\n[0:45 Outro] Like and subscribe for more!`;
-  });
-
-  addButton("Copy Result", () => {
-    const text = output.textContent;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => alert("Copied to clipboard!"));
-    } else {
-      const ta = document.createElement("textarea");
-      ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
-      alert("Copied!");
-    }
-  }, true);
+document.querySelectorAll(".tool").forEach(b => b.classList.toggle("active", b.dataset.tool === name));
+ws.classList.add("show");
+fields.innerHTML = "";
+actions.innerHTML = "";
+output.style.display = "block";
+output.textContent = "Ready...";
+if (name === "animation") {
+initAnimationStudio();
+return;
 }
-
+if (name === "whiteboard") {
+document.getElementById("toolTitle").textContent = "Whiteboard";
+document.getElementById("toolHint").textContent = "Draw or sketch freely with your finger or mouse.";
+output.style.display = "none";
+const canvas = document.createElement("canvas");
+canvas.className = "draw-board";
+canvas.width = 800; canvas.height = 300;
+fields.appendChild(canvas);
+const ctx = canvas.getContext("2d");
+ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#0b1020";
+let drawing = false;
+const getPos = e => {
+const r = canvas.getBoundingClientRect();
+const t = e.touches ? e.touches[0] : e;
+return [(t.clientX - r.left) * (canvas.width / r.width), (t.clientY - r.top) * (canvas.height / r.height)];
+};
+canvas.onpointerdown = e => { drawing = true; ctx.beginPath(); ctx.moveTo(...getPos(e)); };
+canvas.onpointermove = e => { if (drawing) { ctx.lineTo(...getPos(e)); ctx.stroke(); } };
+window.onpointerup = () => drawing = false;
+addButton("Clear Board", () => ctx.clearRect(0, 0, canvas.width, canvas.height), true);
+return;
+}
+if (name === "voice") {
+document.getElementById("toolTitle").textContent = "AI Voice Studio";
+document.getElementById("toolHint").textContent = "Type text below and press Speak.";
+fields.innerHTML = <label for="f_speech">Text to speak</label><textarea id="f_speech" placeholder="Enter text here..."></textarea>;
+addButton("Speak Aloud", () => {
+const txt = document.getElementById("f_speech").value || "Hello! Welcome to AutoDraft AI Studio.";
+output.textContent = "Speaking: " + txt;
+if ('speechSynthesis' in window) {
+window.speechSynthesis.cancel();
+window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt));
+} else {
+output.textContent = "Voice synthesis is not supported on this device.";
+}
+});
+return;
+}
+const cfg = configs[name];
+document.getElementById("toolTitle").textContent = cfg.title;
+document.getElementById("toolHint").textContent = cfg.hint;
+cfg.fields.forEach(([id, label, placeholder]) => {
+const l = document.createElement("label");
+l.htmlFor = "f_" + id; l.textContent = label;
+const inp = document.createElement("input");
+inp.id = "f_" + id; inp.placeholder = placeholder;
+fields.append(l, inp);
+});
+addButton("Create Draft", () => {
+const vals = {};
+cfg.fields.forEach(([id]) => vals[id] = document.getElementById("f_" + id).value.trim() || "Sample Input");
+if (name === "cinema") output.textContent = 🎥 MOVIE SHOT LIST\nScene: ${vals.idea}\nMood: ${vals.mood}\nShot 1: Wide establishing shot.\nShot 2: Close-up on character reaction.\nShot 3: Over-the-shoulder tracking shot.;
+if (name === "ad") output.textContent = 📢 AD COPY\nHeadline: Upgrade Your Experience with ${vals.product}!\nTarget: ${vals.audience}\nBody: Looking for the best ${vals.product}? Get yours today and feel the difference. Limited offer!;
+if (name === "seo") output.textContent = 🔍 VIDEO SEO\nTitle: ${vals.topic} (Complete Guide 2026)\nDescription: In this video, we cover everything about ${vals.topic}.\nTags: #${vals.topic.replace(/\s+/g, '')} #Tutorial #Trending;
+if (name === "story") output.textContent = 📖 STORY OPENING\nIt started with ${vals.idea}. Nobody knew what lay ahead, but taking that first step changed everything forever...;
+if (name === "guru") output.textContent = 🎓 LEARNING ROADMAP: ${vals.topic}\nStep 1: Understand core concepts.\nStep 2: Watch beginner examples.\nStep 3: Build a small practice project.;
+if (name === "image") output.textContent = 🖼️ AI IMAGE PROMPT\n"${vals.subject}, ultra-detailed, cinematic lighting, 8k resolution, sharp focus, masterpiece, trending on ArtStation";
+if (name === "video") output.textContent = 🎞️ VIDEO SCRIPT\n[0:00 Hook] Did you know this about ${vals.topic}?\n[0:15 Main Content] Here are the key points you need to know.\n[0:45 Outro] Like and subscribe for more!;
+});
+addButton("Copy Result", () => {
+navigator.clipboard.writeText(output.textContent).then(() => alert("Copied to clipboard!"));
+}, true);
+}
 grid.addEventListener("click", e => {
-  const b = e.target.closest("[data-tool]");
-  if (b) selectTool(b.dataset.tool);
+const b = e.target.closest("[data-tool]");
+if (b) selectTool(b.dataset.tool);
 });
 </script>
-
 </body>
 </html>
-
-
